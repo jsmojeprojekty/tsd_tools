@@ -4,7 +4,7 @@ Dokument jest **generowany** (`docs/odtwarzalnosc/zbuduj_odtwarzalnosc.py`) z ko
 
 ## 1. Wersja i srodowisko
 
-- pakiet `tsdfwd_tools` 0.1.0; commit kodu (HEAD w chwili generowania): `2e0d481c35c9` (drzewo robocze zawiera niezatwierdzone zmiany w kodzie)
+- pakiet `tsdfwd_tools` 0.1.0; commit kodu (HEAD w chwili generowania): `a60214794377` (drzewo robocze czyste)
 - data wygenerowania: 2026-11-15; Python 3.11.18 (Windows); numpy 2.4.6, scipy 1.17.1, pandas 3.1.1, pyyaml 6.0.3, openpyxl 3.1.5
 - testy z danymi referencyjnymi poza repozytorium (@reference): wykonane (dostepne dane zrodlowe, tylko odczyt)
 - wynik calego przebiegu: 315 testow: 313 zaliczonych, 0 niezaliczonych, 2 oczekiwanych niepowodzen (znana rozbieznosc), 0 pominietych
