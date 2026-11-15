@@ -80,6 +80,7 @@ class N3Xml:
     schema_location: str = "UC_Schema.xsd"
     scale: str = "fwd"                                   # fwd (domyslnie, wymaga przelicznika) | tsd (skala TSD, np. diagnostyka)
     date_override: str | None = None                     # RRRR-MM-DD, gdy brak daty w nazwie pliku
+    comment_lines: list = field(default_factory=list)    # linie komentarza XML przed elementem glownym (np. deklarowana niepewnosc pakietu, oznaczenie testu)
 
 
 @dataclass

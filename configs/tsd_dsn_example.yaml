@@ -1,9 +1,10 @@
-# tsd_dsn: katalog przejazdow TSD (B_1510off) -> temperatura warstwy 12 cm (N2) -> N3 -> XML DSN w skali FWD.
-# Uruchomienie: python -m tsdfwd_tools tsd_dsn --config configs\tsd_dsn_example.yaml   (--dry-run: tylko sprawdzenie wejsc)
+# tsd_dsn: katalog przejazdow TSD (B_1510off) -> temperatura warstwy 12 cm (N2) -> N3 -> XML DSN w skali FWD, z pakietem metody.
+# Uruchomienie: python -m tsdfwd_tools tsd_dsn --config configs\tsd_dsn_example.yaml   (--dry-run: tylko sprawdzenie wejsc i zestawu zer)
 tool: tsd_dsn
 schema_version: 1
 input:
   tsd_dir: "../dane_siec/b1510off"         # eksporty B_1510off: *.raw.sup.txt / .xls / .xlsx (eksport nominalny jest odrzucany)
+  nominal_dir: "../dane_siec/nominalne"    # TE SAME przejazdy w eksporcie nominalnym: tylko do kontroli zestawu zer z danych (d0 z niego nie jest uzywane)
   trips_csv: "przejazdy_przyklad.csv"      # dane odcinka per przejazd; WARTOSCI W PRZYKLADZIE SA FALSZYWE (TEST), wpisz prawdziwe
 temperature:
   sample_m: 100.0                          # probki pirometru co 100 m; N3 interpoluje temperature wzdluz pikietazu
@@ -11,10 +12,35 @@ temperature:
   gps_time_basis: utc                      # 'GPS time' w UTC (do potwierdzenia); N2 pracuje na czasie lokalnym
   meteo_cache_dir: "../wyniki/meteo_cache" # Open-Meteo: pierwsze uruchomienie pobiera dane (jedyne polaczenie sieciowe), potem cache
   meteo_offline: false
-fwd_scale:                                 # przelicznik TSD->FWD z N4 dla okresu kalibracji; zmienia sie po kalibracji, brak wartosci domyslnej
-  to_fwd_multiplier: 1.6158                # PRZYKLAD (N4 na danych raportu); albo: to_fwd_conversion_csv: "../wyniki/n4/conversion.csv"
+# Pakiet metody: jeden plik odniesienia B_1510off dla wszystkich przejazdow, niezaleznie od kalibracji producenta. Nie ma przelicznikow per
+# przedzial kalibracji. Wartosci ponizej to wartosci pakietu P2026 (zestawy zer: tabele kontrolne projektu SQL_TSD_FWD, tsd_wspolczynniki.csv).
+method_package:
+  id: P2026
+  reference_file:
+    name: t4202405210001.raw.pg2           # nazwa pliku odniesienia (jak w polu Re-calibrationfile eksportu)
+    md5: 3365ef55eb3634b2d295f4a429cb659d  # MD5 pliku odniesienia (kopia z zestawem B i zerem 1,51 m = -388 urad)
+    # path: "C:/.../baza_B_1510off/T4202405210001.raw.pg2"   # opcjonalnie: sciezka do pliku, wtedy MD5 jest sprawdzane; niezgodne = stop
+  zero_sets:                               # znane zestawy zer producenta [urad]; klucze KANALOW W CUDZYSLOWIE
+    A: {"1510": -223.6, "0910": 42.0, "0610": -276.2, "0460": -11.0, "0310": -443.4, "0210": 401.9, "0110": 290.8, "m200": -162.1, "m300": -394.8, "m450": 69.0}
+    B: {"1510": -244.3, "0910": -5.6, "0610": -278.2, "0460": -17.7, "0310": -453.1, "0210": 346.7, "0110": 245.7, "m200": -220.1, "m300": -383.1, "m450": 60.1}
+    C: {"1510": -188.0, "0910": 71.5, "0610": -184.5, "0460": 86.0, "0310": -337.5, "0210": 471.5, "0110": 449.5, "m200": -80.0, "m300": -242.0, "m450": 167.0}
+  base_set: B                              # zestaw zer pakietu = zestaw B ...
+  zero_1510_urad: -388.0                   # ... z zerem czujnika 1,51 m = -388 urad ("wylaczony")
+  zero_check_max_diff_um_m: 15.0           # prog kontroli zestawu zer eksportu (max reszta roznicowa) [um/m]
+  beta_pct: 1.60                           # beta D0 [%/C] i zakres temperatury korekty [C]
+  range_c: [5, 30]
+  multiplier: 1.62                         # mnoznik TSD -> FWD i jego przedzial
+  multiplier_interval: [1.54, 1.68]
+  micro_reference: 1.54                    # wartosc odniesienia mikroodcinkow (iloraz FWD/TSD) i tolerancja
+  micro_tolerance: 0.10
+  spring_check:                            # wynik kontroli wiosennej (narzedzie kontroli - osobne zadanie); puste = mnoznik sezonu = mnoznik pakietu
+    date: null                             # data kontroli (RRRR-MM-DD)
+    ratio: null                            # iloraz FWD/TSD na mikroodcinkach; poza tolerancja: mnoznik sezonu = mnoznik * iloraz / micro_reference
+    decision: null                         # w_tolerancji | poza_tolerancja (musi zgadzac sie z regula)
+    season_multiplier: null                # mnoznik sezonu (musi zgadzac sie z regula)
 qc:
   gps_gyro: true
 output:
   dir: "../wyniki/tsd_dsn"
   overwrite: false
+  label: null                              # np. "TEST ..." - oznaczenie przebiegu w batch_meta.json, podsumowaniu i komentarzu XML

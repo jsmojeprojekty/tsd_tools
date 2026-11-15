@@ -63,8 +63,11 @@ testy:
 
   T-D-01: [test_dsn::test_read_trips_*, test_dsn::test_dsn_config_validation, test_dsn::test_find_files_patterns_and_duplicates]
   T-D-02: [test_dsn::test_survey_*]
-  T-D-03: [test_dsn::test_dsn_end_to_end_two_trips_txt_and_xlsx]
-  T-D-04: [test_dsn::test_dsn_one_bad_trip_does_not_stop_the_rest, test_dsn::test_dsn_without_meteo_gives_error_row_not_crash, test_dsn::test_dsn_overwrite_protection]
+  T-D-03: [test_dsn::test_dsn_end_to_end_two_trips_txt_and_xlsx, test_dsn::test_dsn_header_name_differs_is_recorded_but_zero_check_decides, test_dsn::test_example_config_loads_and_has_documented_package, test_n3_units::test_read_xlsx_key_and_value_in_one_cell]
+  T-D-04: [test_dsn::test_dsn_one_bad_trip_does_not_stop_the_rest, test_dsn::test_dsn_without_meteo_gives_error_row_not_crash, test_dsn::test_dsn_overwrite_protection, test_dsn::test_dsn_missing_nominal_companion_is_an_error_row]
+  T-D-05: [test_dsn::test_package_*, test_dsn::test_season_multiplier_rule, test_dsn::test_dsn_reference_file_md5_checked_when_path_given]
+  T-D-06: [test_dsn::test_zero_check_*, test_dsn::test_dsn_stops_when_zero_set_differs_from_package]
+  T-D-07: [test_dsn_reference::test_t_d_07_*]
 
 # Rozbieznosci i ograniczenia, ktore czytelnik raportu powinien znac (zapis z DZIENNIK.md / PROJEKT.md)
 roznice:
@@ -77,5 +80,5 @@ ograniczenia:
   - "T-N2-01 odtwarza zbior eksploracyjny H v2 (powtarzalnosc obliczen), nie jest deklaracja dokladnosci produktu; dokladnosc na zbiorze niezaleznym C v2: RMSE 2,73 C [2,44; 2,98]."
   - "Plik XML (N3) jest sprawdzany wewnetrznie wzgledem opisu z zalacznika H p. 4.2; walidacja wzgledem UC_Schema.xsd zostanie dodana po dostarczeniu schematu."
   - "Dane pomiarowe nie sa czescia repozytorium; testy @reference czytaja je w trybie tylko do odczytu ze sciezek podanych w tests/local_paths.yaml i bez tych danych sa pomijane."
-  - "tsd_dsn: czas z kolumny GPS time zakladany jako UTC (Q-D-1), odstep probek temperatury 100 m (Q-D-2); bez prawdziwego przejazdu B_1510off z sieci narzedzie jest sprawdzone na danych syntetycznych."
+  - "tsd_dsn: czas z kolumny GPS time zakladany jako UTC (Q-D-1), odstep probek temperatury 100 m (Q-D-2); pakiet metody P2026 (mnoznik 1,62, beta 1,60) jest zadeklarowany, a kontrola wiosenna to osobne zadanie; jedyny prawdziwy przejazd B_1510off z kontrola zestawu zer (T-D-07, T4202608130006) wymaga danych zrodlowych (@reference)."
   - "Alignment profilem i os korytarzy zalezy od zestawu przejsc podanych na wejsciu (referencja = najdluzsze przejscie; budowa zachlanna)."

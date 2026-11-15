@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..dsn.package import MethodPackage, parse_package
 from .config import ConfigError, _build, _choice, load_yaml
 
 
@@ -17,6 +18,7 @@ class DsnInput:
     tsd_files: list = field(default_factory=list)         # albo lista plikow
     patterns: list = field(default_factory=lambda: ["*.raw.sup.txt", "*.raw.sup.xls", "*.raw.sup.xlsx"])
     trips_csv: str | None = None                          # tabela przejazdow: plik, kod_oddz, rok, droga, jezdnia, pas, km_start [, ...]
+    nominal_dir: str | None = None                        # eksporty nominalne tych samych przejazdow (tylko do kontroli zestawu zer; d0 z nich NIE jest uzywane)
 
 
 @dataclass
@@ -31,15 +33,10 @@ class DsnTemperature:
 
 
 @dataclass
-class DsnFwdScale:
-    to_fwd_multiplier: float | None = None                # przelicznik TSD->FWD (BEZ wartosci domyslnej; zmienia sie po kalibracji)
-    to_fwd_conversion_csv: str | None = None              # albo conversion.csv z N4 dla okresu kalibracji
-
-
-@dataclass
 class DsnOutput:
     dir: str = "wyniki_dsn"
     overwrite: bool = False
+    label: str | None = None                              # oznaczenie przebiegu (np. "TEST ..."): do meta, podsumowania i komentarza XML
 
 
 @dataclass
@@ -49,12 +46,13 @@ class DsnConfig:
     log_level: str = "INFO"
     input: DsnInput = field(default_factory=DsnInput)
     temperature: DsnTemperature = field(default_factory=DsnTemperature)
-    fwd_scale: DsnFwdScale = field(default_factory=DsnFwdScale)
+    method_package: dict = field(default_factory=dict)    # pakiet metody (ID, plik odniesienia, zestaw zer, beta, mnoznik ...) - patrz dsn/package.py
     processing: dict = field(default_factory=dict)        # jak N3 `processing` (okna, Hampel, aggregate_m, position_offset_m, ...)
     qc: dict = field(default_factory=dict)                # jak N3 `qc`
     xml: dict = field(default_factory=dict)               # jak N3 `xml_uc` (step_m, schema_location, km_direction, ...); pola odcinka z tabeli przejazdow
     output: DsnOutput = field(default_factory=DsnOutput)
     base_dir: str = "."
+    package: MethodPackage | None = None                  # wynik parse_package(method_package); ustawiany przy budowie konfiguracji
 
 
 def build_dsn_config(data: dict, base_dir=".") -> DsnConfig:
@@ -74,15 +72,19 @@ def build_dsn_config(data: dict, base_dir=".") -> DsnConfig:
         raise ConfigError("temperature.sample_m i temperature.window_m musza byc dodatnie")
     if not t.meteo_cache_dir:
         raise ConfigError("temperature.meteo_cache_dir: podaj katalog cache danych Open-Meteo")
-    f = cfg.fwd_scale
-    if f.to_fwd_multiplier is not None and f.to_fwd_conversion_csv:
-        raise ConfigError("fwd_scale: podaj albo to_fwd_multiplier, albo to_fwd_conversion_csv (nie oba)")
-    if f.to_fwd_multiplier is None and not f.to_fwd_conversion_csv and cfg.xml.get("scale", "fwd") == "fwd":
-        raise ConfigError("fwd_scale: XML w skali FWD wymaga to_fwd_multiplier albo to_fwd_conversion_csv (przelicznik z N4 dla okresu "
-                          "kalibracji; nie ma wartosci domyslnej); skala TSD: xml.scale: tsd")
+    if not i.nominal_dir:
+        raise ConfigError("input.nominal_dir: podaj katalog z eksportami nominalnymi tych samych przejazdow (kontrola zestawu zer eksportu "
+                          "z danych; d0 z eksportu nominalnego nie jest uzywane)")
+    cfg.package = parse_package(cfg.method_package)
     for sec in ("processing", "qc", "xml"):
         if not isinstance(getattr(cfg, sec), dict):
             raise ConfigError(f"sekcja {sec!r} musi byc mapa klucz: wartosc")
+    forbidden = sorted(set(cfg.processing) & {"correction", "to_fwd_multiplier", "to_fwd_conversion_csv", "to_fwd_scale_enabled"})
+    if forbidden:
+        raise ConfigError(f"processing: {forbidden} ustala pakiet metody {cfg.package.id} (method_package); nie ma przelicznikow per przedzial kalibracji")
+    bad_xml = sorted(set(cfg.xml) & {"scale", "comment_lines", "enabled"})
+    if bad_xml:
+        raise ConfigError(f"xml: {bad_xml} ustala narzedzie (skala FWD z pakietu metody, komentarz z niepewnoscia pakietu)")
     return cfg
 
 

@@ -44,7 +44,7 @@ def write_n3(cfg: N3Config, results: list) -> list:
         if cfg.xml_uc.enabled:
             x = cfg.xml_uc
             p = _target(out_dir / f"UC_{stem}.xml", ow)
-            write_uc_xml(p, res["xml_records"], x.kod_oddz, x.rok, x.schema_location)
+            write_uc_xml(p, res["xml_records"], x.kod_oddz, x.rok, x.schema_location, comment_lines=x.comment_lines)
             written.append(p)
         meta = dict(res["meta"])
         meta["xml_uc"] = ({"enabled": True, "profile": cfg.xml_uc.profile, "scale": cfg.xml_uc.scale,

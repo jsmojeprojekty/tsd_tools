@@ -4,10 +4,10 @@ Dokument jest **generowany** (`docs/odtwarzalnosc/zbuduj_odtwarzalnosc.py`) z ko
 
 ## 1. Wersja i srodowisko
 
-- pakiet `tsdfwd_tools` 0.1.0; commit kodu (HEAD w chwili generowania): `bf52834b9cd3` (drzewo robocze zawiera niezatwierdzone zmiany w kodzie)
-- data wygenerowania: 2026-11-14; Python 3.11.18 (Windows); numpy 2.4.6, scipy 1.17.1, pandas 3.1.1, pyyaml 6.0.3, openpyxl 3.1.5
+- pakiet `tsdfwd_tools` 0.1.0; commit kodu (HEAD w chwili generowania): `2e0d481c35c9` (drzewo robocze zawiera niezatwierdzone zmiany w kodzie)
+- data wygenerowania: 2026-11-15; Python 3.11.18 (Windows); numpy 2.4.6, scipy 1.17.1, pandas 3.1.1, pyyaml 6.0.3, openpyxl 3.1.5
 - testy z danymi referencyjnymi poza repozytorium (@reference): wykonane (dostepne dane zrodlowe, tylko odczyt)
-- wynik calego przebiegu: 287 testow: 285 zaliczonych, 0 niezaliczonych, 2 oczekiwanych niepowodzen (znana rozbieznosc), 0 pominietych
+- wynik calego przebiegu: 315 testow: 313 zaliczonych, 0 niezaliczonych, 2 oczekiwanych niepowodzen (znana rozbieznosc), 0 pominietych
 
 ## 2. Narzedzia i punkty raportu
 
@@ -97,8 +97,11 @@ Kolumny: numer testu | co sprawdza | wartosc referencyjna (z raportu lub bazy zr
 |---|---|---|---|---|---|---|
 | T-D-01 | Tabela przejazdow: typy, kolumny opcjonalne, przecinek dziesietny, bledy (brak kolumn, duplikat, puste pola, zla liczba) | wg opisu | dokladnie | @unit | 8 / 0 / 0 / 0 | **zgodny** |
 | T-D-02 | Probki temperatury z pliku TSD: odstep, konce przejazdu, mediana okna, UTC -> lokalny (czas letni +2 h, zimowy +1 h), przejscie przez polnoc, brak daty / GPS time | 10:16:40 UTC 23.04.2025 = 12:16:40 lokalnie | dokladnie | @unit | 3 / 0 / 0 / 0 | **zgodny** |
-| T-D-03 | Przejazdy .txt i arkusz .xlsx z katalogu -> N2 (cache, bez sieci) -> N3 -> XML w skali FWD; przelicznik w meta; KM z `km_start` | D_0 = 1,6 x d0_20 (skala FWD), 4 probki temperatury na przejazd | dokladnie | @unit | 1 / 0 / 0 / 0 | **zgodny** |
-| T-D-04 | Przejazd z bledem (eksport nominalny, brak wpisu w tabeli, brak meteo) nie przerywa pozostalych; kod wyjscia 1; ochrona przed nadpisaniem; `--dry-run` nic nie zapisuje | wg opisu | dokladnie | @unit | 3 / 0 / 0 / 0 | **zgodny** |
+| T-D-03 | Przejazdy .txt i arkusz .xlsx z katalogu -> N2 (cache, bez sieci) -> N3 -> XML w skali FWD; mnoznik i beta z pakietu metody, zapis w meta przejazdu; KM z `km_start`; komentarz XML z niepewnoscia pakietu | D_0 = 1,62 x d0_20 (skala FWD), 4 probki temperatury na przejazd | dokladnie | @unit | 4 / 0 / 0 / 0 | **zgodny** |
+| T-D-04 | Przejazd z bledem (eksport nominalny, brak wpisu w tabeli, brak meteo, brak eksportu nominalnego do kontroli, zestaw zer rozny od pakietu) nie przerywa pozostalych; kod wyjscia 1; ochrona przed nadpisaniem; `--dry-run` nic nie zapisuje | wg opisu | dokladnie | @unit | 4 / 0 / 0 / 0 | **zgodny** |
+| T-D-05 | Pakiet metody: pola i walidacja (ID, plik odniesienia z MD5, zestaw B z zerem 1,51 m = -388 urad, beta 1,60 / 5-30 C, mnoznik 1,62 [1,54; 1,68], odniesienie 1,54 +-10 %); regula mnoznika sezonu (1,62 albo 1,62 x iloraz/1,54 poza tolerancja); MD5 pliku odniesienia przy podanej sciezce | mnoznik sezonu: 1,62 w tolerancji, 1,62 x iloraz/1,54 poza | dokladnie | @unit | 19 / 0 / 0 / 0 | **zgodny** |
+| T-D-06 | Kontrola zestawu zer eksportu z danych (metoda P046b, raport SQL 16.5-16.6): zestaw eksportu nominalnego wybierany sposrod A/B/C, skladnik wspolny odejmowany, prog 15 um/m; zatrzymanie przy rozbieznosci | zestaw znany (A/B/C) wykryty; max reszta roznicowa < 1e-3 um/m dla danych syntetycznych | 1e-3 um/m | @unit | 3 / 0 / 0 / 0 | **zgodny** |
+| T-D-07 | Przejazd z sieci T4202608130006 (B_1510off z mikroodcinkow, noc 2026-08-13) z pakietem P2026: zestaw zer B wykryty z danych, max reszta roznicowa 9,1 um/m (prog 15), kandydaci A 56,1 / C 97,8 odrzuceni | zestaw B (zero 1,51 m = -388 urad) | <= 15 um/m | @reference | 2 / 0 / 0 / 0 | **zgodny** |
 
 ## 4. Rozbieznosci wzgledem zrodel (wyjasnione)
 
@@ -116,7 +119,7 @@ Powyzsze rozbieznosci sa jedynymi znanymi; szczegoly decyzji sa w `docs/DZIENNIK
 - T-N2-01 odtwarza zbior eksploracyjny H v2 (powtarzalnosc obliczen), nie jest deklaracja dokladnosci produktu; dokladnosc na zbiorze niezaleznym C v2: RMSE 2,73 C [2,44; 2,98].
 - Plik XML (N3) jest sprawdzany wewnetrznie wzgledem opisu z zalacznika H p. 4.2; walidacja wzgledem UC_Schema.xsd zostanie dodana po dostarczeniu schematu.
 - Dane pomiarowe nie sa czescia repozytorium; testy @reference czytaja je w trybie tylko do odczytu ze sciezek podanych w tests/local_paths.yaml i bez tych danych sa pomijane.
-- tsd_dsn: czas z kolumny GPS time zakladany jako UTC (Q-D-1), odstep probek temperatury 100 m (Q-D-2); bez prawdziwego przejazdu B_1510off z sieci narzedzie jest sprawdzone na danych syntetycznych.
+- tsd_dsn: czas z kolumny GPS time zakladany jako UTC (Q-D-1), odstep probek temperatury 100 m (Q-D-2); pakiet metody P2026 (mnoznik 1,62, beta 1,60) jest zadeklarowany, a kontrola wiosenna to osobne zadanie; jedyny prawdziwy przejazd B_1510off z kontrola zestawu zer (T-D-07, T4202608130006) wymaga danych zrodlowych (@reference).
 - Alignment profilem i os korytarzy zalezy od zestawu przejsc podanych na wejsciu (referencja = najdluzsze przejscie; budowa zachlanna).
 
 ## 6. Testy uzupelniajace (bez numeru T)

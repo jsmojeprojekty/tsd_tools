@@ -55,10 +55,13 @@ def format_value(tag: str, value) -> str:
 
 
 def write_uc_xml(path, records: pd.DataFrame, kod_oddz: str, rok, schema_location: str = "UC_Schema.xsd",
-                 fields=FIELDS_H42) -> int:
-    """Zapisuje plik UC; records: DataFrame z kolumnami o nazwach pol (brakujace kolumny = puste elementy). Zwraca liczbe rekordow."""
-    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             '<UC xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
+                 fields=FIELDS_H42, comment_lines=None) -> int:
+    """Zapisuje plik UC; records: DataFrame z kolumnami o nazwach pol (brakujace kolumny = puste elementy). Zwraca liczbe rekordow.
+    comment_lines: opcjonalne linie komentarza XML miedzy deklaracja a elementem glownym (komentarz nie zmienia struktury wzgledem schematu)."""
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>']
+    for ln in comment_lines or []:
+        lines.append(f"<!-- {escape(re.sub(r'-{2,}', '-', str(ln)))} -->")
+    lines += ['<UC xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
              f'    KOD_ODDZ="{escape(str(kod_oddz), {chr(34): "&quot;"})}"',
              f'    ROK="{escape(str(rok), {chr(34): "&quot;"})}"',
              f'    xsi:noNamespaceSchemaLocation="{escape(schema_location, {chr(34): "&quot;"})}">']

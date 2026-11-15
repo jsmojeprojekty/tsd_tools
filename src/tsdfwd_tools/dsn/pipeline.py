@@ -29,6 +29,8 @@ from ..tsd.flags import TsdFlag
 from ..tsd.fwd_scale import fwd_factor
 from ..tsd.io import read_b1510off
 from ..tsd.pipeline import run_n3
+from .package import (package_meta, reference_name_matches, verify_reference_file, xml_comment_lines,
+                      zero_set_check)
 
 log = logging.getLogger(__name__)
 
@@ -147,8 +149,49 @@ def _nominal_check(run, name: str) -> None:
                           "(d0 przeliczone z 9 czujnikow nachylen, bez czujnika 1,51 m)")
 
 
-def process_file(cfg: DsnConfig, path: Path, trip: dict, out_dir: Path, *, http_get=None) -> dict:
-    run = read_b1510off(path)
+def find_nominal(cfg: DsnConfig, path: Path) -> Path:
+    """Eksport nominalny tego samego przejazdu w `input.nominal_dir` (ta sama nazwa do pierwszej kropki)."""
+    d = resolve_path(cfg.input.nominal_dir, cfg.base_dir)
+    if not d.is_dir():
+        raise FileNotFoundError(f"brak katalogu z eksportami nominalnymi: {d}")
+    key = _key(path.name)
+    hits = sorted({p for pat in cfg.input.patterns for p in d.glob(pat) if _key(p.name) == key and not p.name.startswith("~$")})
+    if not hits:
+        raise ConfigError(f"{path.name}: brak eksportu nominalnego tego przejazdu w {d} (potrzebny do kontroli zestawu zer eksportu z danych)")
+    if len(hits) > 1:
+        raise ConfigError(f"{path.name}: kilka eksportow nominalnych tego przejazdu w {d}: {[h.name for h in hits]}")
+    return hits[0]
+
+
+def package_check(cfg: DsnConfig, path: Path, run, md5_verified) -> tuple:
+    """Kontrola eksportu wzgledem pakietu metody. Zwraca (meta przejazdu, komunikat bledu albo None). Zestaw zer wyznaczany z danych
+    (porownanie median nachylen z eksportem nominalnym), a nie z nazwy pliku rekalibracji."""
+    pkg = cfg.package
+    header = str(run.meta.get("Re-calibrationfile", "")).strip()
+    meta = {"package_id": pkg.id,
+            "re_calibrationfile": {"header": header, "name_matches_package": reference_name_matches(pkg, header),
+                                   "package_md5": pkg.reference_file_md5, "package_md5_verified_against_file": md5_verified},
+            "multiplier": pkg.season, "multiplier_status": pkg.season_status, "multiplier_interval": list(pkg.multiplier_interval),
+            "beta_pct": pkg.beta_pct, "range_c": list(pkg.range_c), "label": cfg.output.label}
+    nom_path = find_nominal(cfg, path)
+    nom = read_b1510off(nom_path)
+    if not nom.file_flags & int(TsdFlag.FILE_NOT_RECALIBRATED):
+        raise ConfigError(f"{nom_path.name}: w katalogu eksportow nominalnych jest eksport z wypelnionym 'Re-calibrationfile' (to nie eksport nominalny)")
+    zc = zero_set_check(run, nom, pkg)
+    meta["nominal_file"] = nom_path.name
+    meta["zero_set"] = {"package_set": pkg.zero_set, "check": zc,
+                        "determined": (f"{pkg.base_set} z zerem 1,51 m = {pkg.zero_1510_urad:g} urad (zgodny z pakietem)" if zc["ok"] else "niezgodny z pakietem")}
+    if zc["ok"]:
+        return meta, None
+    per = ", ".join(f"{k}: {v:.1f}" for k, v in zc["per_candidate_max_abs_diff"].items())
+    return meta, (f"{path.name}: zestaw zer eksportu rozni sie od zestawu pakietu {pkg.id} ({pkg.base_set}, zero 1,51 m = {pkg.zero_1510_urad:g} urad): "
+                  f"najmniejsze max|reszta roznicowa| {zc['max_abs_diff_um_m']:.1f} um/m (kandydat {zc['best_candidate']}) > prog "
+                  f"{zc['threshold_um_m']:g} um/m (wg kandydatow: {per}); przelicz przejazd plikiem odniesienia pakietu - narzedzie nie przelicza "
+                  "na wszelki wypadek")
+
+
+def process_file(cfg: DsnConfig, path: Path, trip: dict, out_dir: Path, *, http_get=None, run=None) -> dict:
+    run = run if run is not None else read_b1510off(path)
     _nominal_check(run, path.name)
     stem = path.name.split(".")[0]
     t = cfg.temperature
@@ -171,13 +214,9 @@ def process_file(cfg: DsnConfig, path: Path, trip: dict, out_dir: Path, *, http_
     n2 = run_n2(n2cfg, http_get=http_get)
     n2_csv = n2dir / f"{n2cfg.output.name}.csv"
 
-    f = cfg.fwd_scale
-    proc = dict(cfg.processing)
-    if f.to_fwd_multiplier is not None:
-        proc["to_fwd_multiplier"] = f.to_fwd_multiplier
-    if f.to_fwd_conversion_csv:
-        proc["to_fwd_conversion_csv"] = str(resolve_path(f.to_fwd_conversion_csv, cfg.base_dir))
-    xml = {**cfg.xml, **trip, "enabled": True}
+    pkg = cfg.package
+    proc = {**cfg.processing, "to_fwd_multiplier": pkg.season, "correction": {"beta_pct": pkg.beta_pct, "range_c": list(pkg.range_c)}}
+    xml = {**cfg.xml, **trip, "enabled": True, "scale": "fwd", "comment_lines": xml_comment_lines(pkg, cfg.output.label, __version__)}
     n3cfg = build_n3_config({
         "tool": "tsd_network",
         "input": {"tsd_files": [str(path)]},
@@ -192,7 +231,7 @@ def process_file(cfg: DsnConfig, path: Path, trip: dict, out_dir: Path, *, http_
     return {"date": s["date"], "n_rows": s["n_rows"], "n_valid_d0": s["n_valid_d0"], "n2_samples": len(n2["table"]),
             "n2_valid_t12": int(n2["meta"]["n_valid_t_layer"]), "n2_flags": _count_flags(n2["table"]["flags_text"]),
             "n_xml_records": int(len(res["xml_records"])), "fwd_factor": ff["factor"] if ff else None,
-            "fwd_source": ff["source"] if ff else "", "xml": xml_path}
+            "fwd_source": f"pakiet {pkg.id}", "xml": xml_path}
 
 
 def run_dsn(cfg: DsnConfig, dry_run: bool = False, *, http_get=None) -> dict:
@@ -205,24 +244,37 @@ def run_dsn(cfg: DsnConfig, dry_run: bool = False, *, http_get=None) -> dict:
     unused = sorted(set(trips) - {_key(f.name) for f in files})
     if unused:
         log.warning("w tabeli przejazdow sa wpisy bez pliku: %s", unused)
-    rows = []
+    pkg = cfg.package
+    md5_verified = verify_reference_file(pkg, cfg.base_dir)
+    if md5_verified is False:
+        raise ConfigError(f"method_package {pkg.id}: MD5 pliku odniesienia pod reference_file.path rozni sie od md5 w pakiecie "
+                          f"({pkg.reference_file_md5}); zatrzymano - to nie jest plik odniesienia tego pakietu")
+    rows, trip_meta = [], {}
     for f in files:
-        row = {"file": f.name, "status": "ok", "message": ""}
+        row = {"file": f.name, "status": "ok", "message": "", "package_id": pkg.id, "multiplier": pkg.season, "beta_pct": pkg.beta_pct,
+               "label": cfg.output.label or ""}
         try:
             trip = trips.get(_key(f.name))
             if trip is None:
                 raise ConfigError(f"{f.name}: brak wpisu w tabeli przejazdow (kolumna 'plik'); dane odcinka nie maja wartosci domyslnych")
+            run = read_b1510off(f)
+            _nominal_check(run, f.name)
+            pm, err = package_check(cfg, f, run, md5_verified)
+            trip_meta[f.name] = pm
+            zc = pm["zero_set"]["check"]
+            row.update({"nominal_set_found": zc["nominal_set_found"] or "", "zero_max_abs_diff_um_m": round(zc["max_abs_diff_um_m"], 2)})
+            if err:
+                raise ConfigError(err)
             if dry_run:
-                run = read_b1510off(f)
-                _nominal_check(run, f.name)
                 survey = build_survey(run, cfg.temperature, trip.get("date_override"))
                 row.update({"status": "dry_run_ok", "date": str(run.date), "n_rows": len(run.data), "n2_samples": len(survey)})
             else:
                 log.info("przejazd %s", f.name)
-                row.update(process_file(cfg, f, trip, out_dir, http_get=http_get))
+                row.update(process_file(cfg, f, trip, out_dir, http_get=http_get, run=run))
         except CAUGHT as exc:
             msg = str(exc) if f.name in str(exc) else f"{f.name}: {exc}"
             row.update({"status": "error", "message": msg})
+            trip_meta.setdefault(f.name, {})["error"] = msg
             log.error("%s", msg)
         rows.append(row)
     table = pd.DataFrame(rows)
@@ -231,10 +283,10 @@ def run_dsn(cfg: DsnConfig, dry_run: bool = False, *, http_get=None) -> dict:
         out_dir.mkdir(parents=True, exist_ok=True)
         table.to_csv(summary_path, index=False, encoding="utf-8")
         meta = {"tool": "tsd_dsn", "version": __version__, "created_at": datetime.now().isoformat(timespec="seconds"),
+                "label": cfg.output.label,
                 "n_files": len(files), "n_ok": int((table["status"] == "ok").sum()), "n_error": int((table["status"] == "error").sum()),
                 "temperature": {k: getattr(cfg.temperature, k) for k in ("sample_m", "window_m", "gps_time_basis", "depth_cm", "calibration")},
-                "fwd_scale": {"to_fwd_multiplier": cfg.fwd_scale.to_fwd_multiplier,
-                              "to_fwd_conversion_csv": cfg.fwd_scale.to_fwd_conversion_csv}}
+                "method_package": package_meta(pkg, md5_verified), "trips": trip_meta}
         meta_path = out_dir / "batch_meta.json"
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         outputs = [summary_path, meta_path]

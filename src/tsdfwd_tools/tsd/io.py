@@ -88,7 +88,8 @@ def _read_txt(path: Path, name: str):
 
 def _read_xls(path: Path, name: str):
     """`*.raw.sup.xls` / `.xlsx`: ten sam uklad co txt (blok parametrow, wiersz 'Data', naglowek kolumn, dane), w pierwszym arkuszu.
-    W bloku parametrow klucz moze byc z dwukropkiem lub bez, wartosc w pierwszej niepustej komorce na prawo od klucza."""
+    W bloku parametrow klucz moze byc z dwukropkiem lub bez; wartosc jest w tej samej komorce za dwukropkiem (tak w eksporcie producenta)
+    albo w pierwszej niepustej komorce na prawo od klucza."""
     raw = pd.read_excel(path, header=None, dtype=object, sheet_name=0)
     first = raw.iloc[:, 0].map(lambda v: "" if pd.isna(v) else str(v).strip())
     hits = first.index[first == "Data"]
@@ -97,11 +98,13 @@ def _read_xls(path: Path, name: str):
     h = int(hits[0])
     meta = {}
     for i in range(h):
-        key = first.iloc[i].rstrip(": ").strip()
+        cell = first.iloc[i]
+        key, _, inline = cell.partition(":")          # wartosc moze byc w tej samej komorce ('Re-calibrationfile: c:\...\plik.pg2')
+        key, inline = key.strip(), inline.strip()
         if not key or key in ("Headers", "Parameters"):
             continue
         vals = [str(v).strip() for v in raw.iloc[i, 1:] if not pd.isna(v) and str(v).strip()]
-        meta[key] = vals[0] if vals else ""
+        meta[key] = inline or (vals[0] if vals else "")
     names = [strip_unit("" if pd.isna(c) else str(c)) for c in raw.iloc[h + 1]]
     df = raw.iloc[h + 2:].copy()
     df.columns = names

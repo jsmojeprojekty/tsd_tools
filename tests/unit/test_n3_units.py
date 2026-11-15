@@ -156,8 +156,9 @@ def test_read_synthetic_b1510off(make_tsd):
     assert d["slope_0110"].iloc[0] == pytest.approx(2000 * 0.11) and d["gps_time_s"].iloc[0] == pytest.approx(10 * 3600 + 16 * 60 + 40)
 
 
-def _txt_to_sheet(txt_path, xlsx_path, name_with_colon=True):
-    """Przepisuje syntetyczny raw.sup.txt do arkusza o ukladzie eksportu XLS z TSD (klucz z dwukropkiem, wartosc w kolejnej komorce)."""
+def _txt_to_sheet(txt_path, xlsx_path, name_with_colon=True, inline=False):
+    """Przepisuje syntetyczny raw.sup.txt do arkusza o ukladzie eksportu XLS z TSD (klucz z dwukropkiem, wartosc w kolejnej komorce;
+    inline=True: klucz i wartosc w jednej komorce, jak w prawdziwym eksporcie producenta)."""
     import openpyxl
 
     wb = openpyxl.Workbook()
@@ -175,7 +176,10 @@ def _txt_to_sheet(txt_path, xlsx_path, name_with_colon=True):
             ws.append([ln[:-1]])
         elif ":" in ln:
             k, _, v = ln.partition(":")
-            ws.append([k + (":" if name_with_colon else ""), None, v.strip() or None])
+            if inline:
+                ws.append([f"{k}: {v.strip()}"])
+            else:
+                ws.append([k + (":" if name_with_colon else ""), None, v.strip() or None])
         else:
             ws.append([])
     wb.save(xlsx_path)
@@ -196,6 +200,19 @@ def test_read_xlsx_empty_recalibration_means_nominal_export(make_tsd, tmp_path):
     _txt_to_sheet(txt, xlsx)
     run = read_b1510off(xlsx)
     assert run.meta["Re-calibrationfile"] == "" and run.file_flags & int(TsdFlag.FILE_NOT_RECALIBRATED)
+
+
+def test_read_xlsx_key_and_value_in_one_cell(make_tsd, tmp_path):
+    """Prawdziwy eksport producenta: 'Re-calibrationfile: <sciezka>' w jednej komorce (wczesniej bledne uznanie za eksport nominalny)."""
+    recal = r"e:\pws_zdm_2025_2026\eksperyment kalibracji	4202405210001.raw.pg2"
+    for name, rc, nominal in (("B.raw.sup.xlsx", recal, False), ("N.raw.sup.xlsx", "", True)):
+        txt = make_tsd(name="T4202504230012.raw.sup.txt", n=30, recal=rc)
+        xlsx = tmp_path / name
+        _txt_to_sheet(txt, xlsx, inline=True)
+        run = read_b1510off(xlsx)
+        assert run.meta["Re-calibrationfile"] == rc and bool(run.file_flags & int(TsdFlag.FILE_NOT_RECALIBRATED)) == nominal
+        assert run.meta["Result interval"] == "1.0000 m"
+        txt.unlink()
 
 
 def test_read_xlsx_without_data_row_is_an_error(tmp_path):
