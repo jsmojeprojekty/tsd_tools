@@ -124,6 +124,24 @@ def test_cli_end_to_end_values(tmp_path, drops_xlsx, stations_xlsx):
     assert table["t_mid_c"].eq(18.0).all()
 
 
+def test_cli_rejects_bowl_with_di_above_d0(tmp_path, drops_xlsx, stations_xlsx, monkeypatch):
+    """R_D0 w calym potoku N1: stacji 1 podmieniono D300 ponad D0; wiersz zostaje (z surowymi D*), ale bez wartosci skorygowanych."""
+    from tsdfwd_tools.fwd import pipeline
+    real = pipeline.to_geophones
+
+    def broken(norm, session_of, sessions, mapping):
+        geo = real(norm, session_of, sessions, mapping)
+        geo.loc[1, "D300"] = geo.loc[1, "D0"] + 10.0
+        return geo
+
+    monkeypatch.setattr(pipeline, "to_geophones", broken)
+    assert main(["fwd_tempcorr", "--config", str(_write_cfg(tmp_path, drops_xlsx, stations_xlsx))]) == 0
+    t = pd.read_csv(tmp_path / "out" / "Drops50_1M_1_tempcorr.csv")
+    st1 = t[t.station_id == 1].iloc[0]
+    assert "BOWL_DI_GT_D0" in st1["flags_text"] and np.isfinite(st1["D0"]) and np.isnan(st1["D0_20"]) and np.isnan(st1["SCI300_20"])
+    assert np.isfinite(t[t.station_id == 2].iloc[0]["D0_20"])
+
+
 def test_cli_dry_run_writes_nothing(tmp_path, drops_xlsx, stations_xlsx):
     cfg = _write_cfg(tmp_path, drops_xlsx, stations_xlsx)
     assert main(["fwd_tempcorr", "--config", str(cfg), "--dry-run"]) == 0

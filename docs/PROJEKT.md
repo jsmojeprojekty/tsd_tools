@@ -332,6 +332,8 @@ Legenda: tolerancja 0,01 w jednostce wielkosci, chyba ze podano inaczej. `@refer
 | T-N1-08 | Pasma R4 (`l20_error` + `band_mean` na `e2a3_visits`): D0 lacznie no_thaw | 15-20: -0,224 %; 20-25: +0,220 %; 25-30: -1,064 %; 30-35: -3,762 % (n_with_ref 108/110/49/25) | 0,01 pp | @reference (E1 jesli odtworzenie procedury testu w zakresie; inaczej E2) |
 | T-N1-09 | Regresja na pliku FWD (XLSX Drops/stations 50_1M): pelny potok; porownanie z recznym obliczeniem | 121 stacji; stacja 1: D0 = srednia 2 zrzutow znormalizowanych do 50 kN; D0_20 = D0*exp(0,0141542*(20-T)); SCI300_20 = D0_20 - D300_20 | 1e-3 (D0), 1e-9 (SCI) | @unit (wycinek <= kilka MB) |
 
+| T-N1-10 | Regula R_D0 (P076, D-N4): czasza z dowolnym Di > D0 to blad pomiaru - flaga `BOWL_DI_GT_D0`, ugiecia skorygowane i wskazniki puste (surowe D* zostaja); nierownosc ostra, NaN pomijane | analitycznie | dokladnie | @unit |
+
 ### 6.2 N4 (E2)
 | ID | Test | Wartosc referencyjna | Tolerancja | Zrodlo |
 |---|---|---|---|---|

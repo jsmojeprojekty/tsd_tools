@@ -495,3 +495,8 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 - Kontrola wiosenna 2026: mediana 16 ilorazow odcinek x noc (`z15_pozycje_TSD_FWD_mikro_ptA.csv`, d0, `ratio_after`, noce 2026-03-05 i 2026-03-19) = **1,53458** (mediany nocy 1,49178 i 1,53458); regula `season_multiplier`: `w_tolerancji` wobec 1,54 +-10 %, mnoznik sezonu 1,5895.
 - Komentarz XML podaje beta i mnoznik z 5 cyframi znaczacymi (przy 4 mnoznik 1,5895 byl zaokraglany).
 - Test przykladowej konfiguracji zaktualizowany (P2026: 1,60 / 1,62 -> P2026b).
+
+### 2026-12-16 — N01 KROK 2d/2e: regula R_D0 w N1; tab71 historyczny
+
+- `fwd/quality.r_d0` (P076, D-N4): czasza z dowolnym Di > D0 (nierownosc ostra) = blad pomiaru. N1: flaga `BOWL_DI_GT_D0`, `D*_20` i wskazniki puste, surowe `D*` zostaja w tabeli. Sprawdzana na czaszy uzywanej przez N1 (po regule zrzutu), nie na kazdym zrzucie osobno. Nie dotyczy lancucha TSD (A2).
+- `data/tab71.csv` oznaczony w `PROVENANCE.md` jako historyczny (w commicie 2a).

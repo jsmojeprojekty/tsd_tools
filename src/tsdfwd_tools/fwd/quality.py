@@ -1,4 +1,4 @@
-"""Ocena jakosci temperatury FWD (wpis operatora przenoszony na kolejne stacje).
+"""Ocena jakosci danych FWD: temperatura (wpis operatora przenoszony na kolejne stacje) i czasza ugiec (regula R_D0).
 
 zrodlo: C:\\projects\\sql_tsd_fwd\\bak\\e0_fwd_temp.py (classify_session, placeholder_runs), stan c67f7fe /
 2026-10-08. Zmiany: wejscie to DataFrame jednej sesji (czas w sekundach epoki), bez wspolrzednych i bez zapisu do baz;
@@ -13,7 +13,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from ..common.constants import PLACEHOLDER_TEMPS_C, PLACEHOLDER_TOL_C
+from ..common.constants import GEOPHONES, PLACEHOLDER_TEMPS_C, PLACEHOLDER_TOL_C
 from ..common.flags import Flag
 
 GAP_FACTOR = 3.0
@@ -23,6 +23,18 @@ MIN_REGULAR_GAPS = 5
 TEMP_EPS = 1e-6
 PLACEHOLDER_MIN_H = 1.0
 PLACEHOLDER_NULL_NEAR = 3
+
+
+def r_d0(d: pd.DataFrame) -> np.ndarray:
+    """Regula R_D0 (zrodlo: C:\\projects\\sql_tsd_fwd\\bak\\qc_fwd_di_gt_d0.py, P076): True dla wiersza, w ktorym dowolny czujnik dalej od
+    srodka obciazenia ma ugiecie ostro wieksze od D0 - blad pomiaru, odrzucana jest cala czasza. d: kolumny D0..D1800; brak wartosci
+    (NaN) nie jest naruszeniem, brak D0 tez nie."""
+    d0 = d["D0"].to_numpy(dtype=float)
+    out = np.zeros(len(d), dtype=bool)
+    for name in GEOPHONES:
+        if name != "D0" and name in d:
+            out |= d[name].to_numpy(dtype=float) > d0
+    return out
 
 
 def _differs(a: float, b: float) -> bool:

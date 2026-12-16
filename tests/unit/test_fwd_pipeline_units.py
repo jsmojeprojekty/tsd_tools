@@ -6,7 +6,7 @@ from tsdfwd_tools.common.constants import GEOPHONES
 from tsdfwd_tools.common.flags import Flag, flags_to_text
 from tsdfwd_tools.fwd.indices import curvature_indices
 from tsdfwd_tools.fwd.normalize import geophone_columns, is_standard_layout, normalize_load, select_drops, to_geophones
-from tsdfwd_tools.fwd.quality import assess_temperature, classify_session, placeholder_runs
+from tsdfwd_tools.fwd.quality import assess_temperature, classify_session, placeholder_runs, r_d0
 from tsdfwd_tools.fwd.tempcorr import correct_deflections
 
 
@@ -152,3 +152,15 @@ def test_placeholder_runs_and_flags():
 def test_flags_to_text():
     assert flags_to_text(0) == ""
     assert flags_to_text(int(Flag.T_CARRIED | Flag.T_STALE)) == "T_CARRIED;T_STALE"
+
+
+# T-N1-10: regula R_D0 (P076) - Di > D0 w dowolnym czujniku = blad pomiaru calej czaszy
+def test_r_d0_rejects_the_whole_bowl():
+    d = _d(n=4)
+    d.loc[1, "D200"] = 201.0                 # tuz obok D0
+    d.loc[2, "D1800"] = 250.0                # czujnik daleki
+    d.loc[3, "D200"] = 200.0                 # rowne D0: nierownosc ostra, bez naruszenia
+    assert r_d0(d).tolist() == [False, True, True, False]
+    d.loc[1, "D0"] = np.nan                  # brak D0: nie ma czego porownac
+    d.loc[2, "D1800"] = np.nan
+    assert r_d0(d).tolist() == [False, False, False, False]

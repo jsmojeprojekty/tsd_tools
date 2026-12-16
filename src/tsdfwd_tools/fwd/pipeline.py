@@ -18,7 +18,7 @@ from ..common.constants import GEOPHONES
 from ..common.flags import Flag, flags_series_to_text
 from .io import read_fwd
 from .normalize import select_drops, to_geophones
-from .quality import assess_temperature
+from .quality import assess_temperature, r_d0
 from .tempcorr import correct_deflections
 
 log = logging.getLogger(__name__)
@@ -114,6 +114,11 @@ def process_file(cfg: N1Config, path: Path, stations_path: Path | None) -> FileR
     if th is not None and not (THICKNESS_RANGE_CM[0] <= th <= THICKNESS_RANGE_CM[1]):
         mask |= int(Flag.THICKNESS_OUT_OF_RANGE)
 
+    bad = r_d0(d_stat)                                          # R_D0: czasza z Di > D0 to blad pomiaru (odrzut calej czaszy)
+    mask[bad] |= int(Flag.BOWL_DI_GT_D0)
+    cor.d20.loc[bad] = np.nan
+    cor.indices.loc[bad] = np.nan
+
     coef_label = cor.meta["coefficients"]["set"]
     table = pd.DataFrame({
         "session_id": stations["session_id"].to_numpy(),
@@ -149,7 +154,8 @@ def process_file(cfg: N1Config, path: Path, stations_path: Path | None) -> FileR
         "correction": cor.meta,
         "temperature_source": t_source,
         "geophones": list(GEOPHONES),
-        "note": ("Ugiecia D* znormalizowane do %g kN; D*_20 sprowadzone do %g C; wskazniki z ugiec skorygowanych."
+        "note": ("Ugiecia D* znormalizowane do %g kN; D*_20 sprowadzone do %g C; wskazniki z ugiec skorygowanych; czasze z Di > D0 "
+                 "(BOWL_DI_GT_D0) bez wartosci skorygowanych i wskaznikow."
                  % (c.load_ref_kn, c.t_ref_c)),
     }
     return FileResult(source=str(path), table=table, summary=summary, meta=meta)

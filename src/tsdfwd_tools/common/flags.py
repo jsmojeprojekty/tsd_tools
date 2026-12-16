@@ -26,6 +26,7 @@ class Flag(enum.IntFlag):
     THICKNESS_OUT_OF_RANGE = 1 << 12  # grubosc pakietu poza 15-30 cm (zakres wazny dla wspolczynnikow)
     LEGACY_RULE = 1 << 13        # wynik wzoru dotychczasowego (tryb porownawczy)
     GEOPHONE_MISSING = 1 << 14   # brak co najmniej jednego czujnika w ukladzie sesji
+    BOWL_DI_GT_D0 = 1 << 15      # R_D0 (P076): ktores Di > D0 - blad pomiaru, cala czasza odrzucona (ugiecia skorygowane i wskazniki puste)
 
 
 def flags_to_text(mask: int) -> str:

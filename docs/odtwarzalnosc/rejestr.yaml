@@ -19,6 +19,7 @@ testy:
   T-N1-07: ["test_fit_reference::*"]
   T-N1-08: [test_n1_reference::test_r4_bands_own_indicator, test_n1_reference::test_r4_bands_sci300_from_corrected_deflections, test_n1_reference::test_no_references_below_10c]
   T-N1-09: [test_config_io_cli::test_cli_end_to_end_values, test_config_io_cli::test_read_xlsx_pair, test_n1_reference::test_mdb_end_to_end]
+  T-N1-10: [test_fwd_pipeline_units::test_r_d0_rejects_the_whole_bowl, test_config_io_cli::test_cli_rejects_bowl_with_di_above_d0]
 
   T-N2-01: [test_n2_reference::test_t_n2_01_main_h_v2]
   T-N2-02: [test_n2_reference::test_t_n2_02_counts_and_calibration_flags, test_n2_reference::test_flags_in_reference_run_are_plausible]
