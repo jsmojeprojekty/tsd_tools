@@ -477,3 +477,8 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 | T-D-07 prawdziwy przejazd T4202608130006: zestaw B, max reszta roznicowa 9,1 um/m <= 15 | 9,1 um/m (A 56,1; C 97,8) | — | OK |
 | T-D-03/04 end-to-end z pakietem: D_0 = 1,62 x d0_20, beta 1,60, meta per przejazd, komentarz XML, brak towarzysza nominalnego = blad wiersza | zgodne | — | OK |
 | Pelny przebieg testow | 315 przypadkow: 313 zaliczonych, 2 xfail (Q-N4-1), 0 niezaliczonych, 0 pominietych | — | OK |
+
+## 2026-12-16 — N01 (zlecenie z DOKTORAT): A2, pakiet P2026b, diagnoza i przeliczenie
+
+- **Odebrano N01** (`docs/zlecenia/N01_2026-12-16_A2_P2026b.md`, kopia z `C:\WORK\DOKTORAT\wymiana\prompty_PC\`); przeczytany audyt `AUDYT_narzedzia_tsd_fwd_2026-12-16.md`. Decyzje D-N1..D-N4 obowiazuja.
+- **Decyzja Jacka przy zleceniu (2026-12-16): przejazdy T4202605120001, T4202605130008 i T4202605130010 wypadaja** — ponownemu przeliczeniu i ocenie zmian podlega 28 przejazdow.
