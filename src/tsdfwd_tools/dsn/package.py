@@ -1,4 +1,4 @@
-"""Pakiet metody `tsd_dsn` (np. P2026): jeden plik odniesienia B_1510off dla wszystkich przejazdow, niezaleznie od kalibracji producenta.
+"""Pakiet metody `tsd_dsn` (np. P2026b): jeden plik odniesienia B_1510off dla wszystkich przejazdow, niezaleznie od kalibracji producenta.
 
 Pakiet zbiera ustalone wartosci metody: plik odniesienia (nazwa, MD5), zestaw zer czujnikow (zestaw B z zerem 1,51 m = -388 urad),
 beta D0 i zakres temperatury, mnoznik TSD->FWD z przedzialem, wartosc odniesienia mikroodcinkow z tolerancja i pola na wynik kontroli
@@ -229,9 +229,9 @@ def xml_comment_lines(pkg: MethodPackage, label: str | None, version: str) -> li
     do rozstrzygniecia, czy sa na to pola). Bez podwojnych myslnikow (niedozwolone w komentarzu XML)."""
     lo, hi = pkg.multiplier_interval
     lines = [f"tsd_dsn {version}; pakiet metody {pkg.id}; plik odniesienia {pkg.reference_file_name} (MD5 {pkg.reference_file_md5})",
-             f"skala FWD: mnoznik {pkg.season:.4g} (przedzial pakietu [{lo:.4g}; {hi:.4g}]; kontrola wiosenna: {pkg.season_status}); "
+             f"skala FWD: mnoznik {pkg.season:.5g} (przedzial pakietu [{lo:.5g}; {hi:.5g}]; kontrola wiosenna: {pkg.season_status}); "
              f"odniesienie mikroodcinkow {pkg.micro_reference:.4g} +-{pkg.micro_tolerance:.0%}",
-             f"korekta temperaturowa D0: beta {pkg.beta_pct:.4g} %/C w zakresie {pkg.range_c[0]:g}-{pkg.range_c[1]:g} C, temperatura odniesienia 20 C"]
+             f"korekta temperaturowa D0: beta {pkg.beta_pct:.5g} %/C w zakresie {pkg.range_c[0]:g}-{pkg.range_c[1]:g} C, temperatura odniesienia 20 C"]
     if label:
         lines.insert(0, f"OZNACZENIE: {label}")
     return [re.sub(r"-{2,}", "-", ln) for ln in lines]

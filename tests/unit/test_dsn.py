@@ -408,6 +408,8 @@ def test_example_config_loads_and_has_documented_package():
     from tsdfwd_tools.common.config_dsn import load_dsn_config
     cfg = load_dsn_config(Path(__file__).resolve().parents[2] / "configs" / "tsd_dsn_example.yaml")
     p = cfg.package
-    assert p.id == "P2026" and p.zero_1510_urad == -388.0 and p.beta_pct == 1.60 and p.range_c == (5.0, 30.0)
-    assert p.multiplier == 1.62 and p.multiplier_interval == (1.54, 1.68) and p.micro_reference == 1.54 and p.micro_tolerance == 0.10
-    assert p.zero_set["1510"] == -388.0 and p.zero_set["0110"] == 245.7 and p.season == 1.62 and p.reference_file_md5.startswith("3365ef55")
+    # P2026b (D-N1, N01): beta i mnoznik z P078 (punkty A), poprzednio P2026: 1,60 i 1,62 [1,54; 1,68]
+    assert p.id == "P2026b" and p.zero_1510_urad == -388.0 and p.beta_pct == 1.4154 and p.range_c == (5.0, 30.0)
+    assert p.multiplier == 1.5895 and p.multiplier_interval == (1.5101, 1.6571) and p.micro_reference == 1.54 and p.micro_tolerance == 0.10
+    assert p.zero_set["1510"] == -388.0 and p.zero_set["0110"] == 245.7 and p.season == 1.5895 and p.reference_file_md5.startswith("3365ef55")
+    assert p.spring_date == "2026-03-19" and p.spring_ratio == 1.5346 and p.spring_decision == "w_tolerancji" and p.season_status == "w_tolerancji"

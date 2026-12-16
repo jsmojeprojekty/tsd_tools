@@ -9,20 +9,20 @@ okna 10 m) i (5) zapisuje plik `UC_<nazwa>.xml` w formacie DSN, z wartosciami w 
 
 ## 2. Pakiet metody (`method_package`)
 Metoda ma **jeden plik odniesienia B_1510off dla wszystkich przejazdow**, niezaleznie od kalibracji producenta. Nie ma przelicznikow per przedzial kalibracji; po kontroli
-wiosennej zmienia sie tylko mnoznik sezonu. Pakiet (np. `P2026`) jest wymagany w konfiguracji i nie ma wartosci domyslnych:
+wiosennej zmienia sie tylko mnoznik sezonu. Pakiet (aktualnie `P2026b`) jest wymagany w konfiguracji i nie ma wartosci domyslnych:
 
-| Pole | Znaczenie (P2026) |
+| Pole | Znaczenie (P2026b) |
 |---|---|
 | `id` | identyfikator pakietu, zapisywany przy kazdym przejezdzie |
 | `reference_file` | nazwa i MD5 pliku odniesienia (kopia kalibracji z zestawem B i zerem czujnika 1,51 m = -388 urad); `path` (opcjonalnie): MD5 jest wtedy sprawdzane, niezgodne = stop |
 | `zero_sets`, `base_set`, `zero_1510_urad` | znane zestawy zer producenta (A, B, C) i zestaw pakietu: B z zerem 1,51 m = -388 urad (klucze kanalow **w cudzyslowie**, np. `"0110"`) |
 | `zero_check_max_diff_um_m` | prog kontroli zestawu zer: 15 um/m |
-| `beta_pct`, `range_c` | beta D0 = 1,60 %/C, zakres korekty 5-30 C |
-| `multiplier`, `multiplier_interval` | mnoznik TSD->FWD 1,62, przedzial [1,54; 1,68] |
+| `beta_pct`, `range_c` | beta D0 = 1,4154 %/C (P078, punkty A), zakres korekty 5-30 C |
+| `multiplier`, `multiplier_interval` | mnoznik TSD->FWD 1,5895, przedzial [1,5101; 1,6571] (wyznaczony przy tej samej beta; zmieniac tylko razem) |
 | `micro_reference`, `micro_tolerance` | wartosc odniesienia mikroodcinkow 1,54, tolerancja +-10 % |
 | `spring_check` | wynik kontroli wiosennej: `date`, `ratio` (iloraz FWD/TSD na mikroodcinkach), `decision`, `season_multiplier` |
 
-**Mnoznik sezonu** = 1,62, chyba ze kontrola wiosenna wypadla poza tolerancja (|iloraz/1,54 - 1| > 10 %); wtedy 1,62 x iloraz / 1,54. Pola `decision` i `season_multiplier` musza byc
+**Mnoznik sezonu** = mnoznik pakietu (1,5895), chyba ze kontrola wiosenna wypadla poza tolerancja (|iloraz/1,54 - 1| > 10 %); wtedy 1,5895 x iloraz / 1,54. Kontrola wiosenna 2026 (noce 2026-03-05 i 2026-03-19): iloraz 1,5346, w tolerancji. Pola `decision` i `season_multiplier` musza byc
 zgodne z ta regula (inaczej blad konfiguracji). Narzedzie kontroli wiosennej to osobne, pozniejsze zadanie — na razie wpisuje sie jej wynik recznie.
 
 ## 3. Co trzeba miec

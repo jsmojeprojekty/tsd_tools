@@ -13,9 +13,10 @@ temperature:
   meteo_cache_dir: "../wyniki/meteo_cache" # Open-Meteo: pierwsze uruchomienie pobiera dane (jedyne polaczenie sieciowe), potem cache
   meteo_offline: false
 # Pakiet metody: jeden plik odniesienia B_1510off dla wszystkich przejazdow, niezaleznie od kalibracji producenta. Nie ma przelicznikow per
-# przedzial kalibracji. Wartosci ponizej to wartosci pakietu P2026 (zestawy zer: tabele kontrolne projektu SQL_TSD_FWD, tsd_wspolczynniki.csv).
+# przedzial kalibracji. Wartosci ponizej to wartosci pakietu P2026b (beta i mnoznik z P078, punkty A - zmieniac tylko razem; zestawy zer:
+# tabele kontrolne projektu SQL_TSD_FWD, tsd_wspolczynniki.csv). P2026 (beta 1,60, mnoznik 1,62) jest nieaktualny.
 method_package:
-  id: P2026
+  id: P2026b
   reference_file:
     name: t4202405210001.raw.pg2           # nazwa pliku odniesienia (jak w polu Re-calibrationfile eksportu)
     md5: 3365ef55eb3634b2d295f4a429cb659d  # MD5 pliku odniesienia (kopia z zestawem B i zerem 1,51 m = -388 urad)
@@ -27,17 +28,17 @@ method_package:
   base_set: B                              # zestaw zer pakietu = zestaw B ...
   zero_1510_urad: -388.0                   # ... z zerem czujnika 1,51 m = -388 urad ("wylaczony")
   zero_check_max_diff_um_m: 15.0           # prog kontroli zestawu zer eksportu (max reszta roznicowa) [um/m]
-  beta_pct: 1.60                           # beta D0 [%/C] i zakres temperatury korekty [C]
+  beta_pct: 1.4154                         # beta D0 [%/C] i zakres temperatury korekty [C]
   range_c: [5, 30]
-  multiplier: 1.62                         # mnoznik TSD -> FWD i jego przedzial
-  multiplier_interval: [1.54, 1.68]
+  multiplier: 1.5895                       # mnoznik TSD -> FWD i jego przedzial
+  multiplier_interval: [1.5101, 1.6571]
   micro_reference: 1.54                    # wartosc odniesienia mikroodcinkow (iloraz FWD/TSD) i tolerancja
   micro_tolerance: 0.10
   spring_check:                            # wynik kontroli wiosennej (narzedzie kontroli - osobne zadanie); puste = mnoznik sezonu = mnoznik pakietu
-    date: null                             # data kontroli (RRRR-MM-DD)
-    ratio: null                            # iloraz FWD/TSD na mikroodcinkach; poza tolerancja: mnoznik sezonu = mnoznik * iloraz / micro_reference
-    decision: null                         # w_tolerancji | poza_tolerancja (musi zgadzac sie z regula)
-    season_multiplier: null                # mnoznik sezonu (musi zgadzac sie z regula)
+    date: "2026-03-19"                     # data kontroli (RRRR-MM-DD); kontrola wiosenna 2026: noce 2026-03-05 i 2026-03-19
+    ratio: 1.5346                          # mediana 16 ilorazow odcinek x noc (z15_pozycje_TSD_FWD_mikro_ptA.csv, d0, ratio_after); iloraz FWD/TSD na mikroodcinkach; poza tolerancja: mnoznik sezonu = mnoznik * iloraz / micro_reference
+    decision: w_tolerancji                 # w_tolerancji | poza_tolerancja (musi zgadzac sie z regula)
+    season_multiplier: 1.5895              # mnoznik sezonu (musi zgadzac sie z regula)
 qc:
   gps_gyro: true
 output:

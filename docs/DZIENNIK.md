@@ -488,3 +488,10 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 - `data/e2a3_final_k_profile.csv` = kopia `sql_tsd_fwd\tabele\e2a3_final_k_profile_ptA.csv` (MD5 `0833e3a8dc6827f79993b4b672cd6f01`); `PROVENANCE.md` zaktualizowany, `tab71.csv` oznaczony jako historyczny (nie jest nigdzie domyslny).
 - `to_fwd_scale` nie ma juz domyslnego mnoznika 1,62 (mnoznik zawsze z konfiguracji albo pakietu).
 - **Testy zaktualizowane swiadomie (P078):** beta D0 1,60415 -> 1,41542 (k 0,0161092 -> 0,0139248), D300 1,21602 -> 1,0253, D900 0,333874 -> 0,264816, pozostale pozycje w `test_rules_and_coefficients`; fit T-N1-07 tylko na punktach A (n 414 -> 208, przedzial D0 [1,51323; 1,72669] -> [1,31327; 1,53154]); testy N4 odtwarzajace wyniki zrodlowe podaja beta zrodla 1,60415 jawnie, a nowy test z beta pakietu daje mnoznik 1,5895 [1,5101; 1,6571] (zgodnie z P078). Pelny przebieg po zmianie: 314 zaliczonych, 2 xfail (Q-N4-1).
+
+### 2026-12-16 — N01 KROK 2b: pakiet metody P2026b
+
+- `configs/tsd_dsn_example.yaml`: id `P2026b`, `beta_pct` 1,4154, `multiplier` 1,5895, `multiplier_interval` [1,5101; 1,6571] (D-N1); pozostale pola jak P2026.
+- Kontrola wiosenna 2026: mediana 16 ilorazow odcinek x noc (`z15_pozycje_TSD_FWD_mikro_ptA.csv`, d0, `ratio_after`, noce 2026-03-05 i 2026-03-19) = **1,53458** (mediany nocy 1,49178 i 1,53458); regula `season_multiplier`: `w_tolerancji` wobec 1,54 +-10 %, mnoznik sezonu 1,5895.
+- Komentarz XML podaje beta i mnoznik z 5 cyframi znaczacymi (przy 4 mnoznik 1,5895 byl zaokraglany).
+- Test przykladowej konfiguracji zaktualizowany (P2026: 1,60 / 1,62 -> P2026b).
