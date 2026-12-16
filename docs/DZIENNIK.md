@@ -482,3 +482,9 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 
 - **Odebrano N01** (`docs/zlecenia/N01_2026-12-16_A2_P2026b.md`, kopia z `C:\WORK\DOKTORAT\wymiana\prompty_PC\`); przeczytany audyt `AUDYT_narzedzia_tsd_fwd_2026-12-16.md`. Decyzje D-N1..D-N4 obowiazuja.
 - **Decyzja Jacka przy zleceniu (2026-12-16): przejazdy T4202605120001, T4202605130008 i T4202605130010 wypadaja** — ponownemu przeliczeniu i ocenie zmian podlega 28 przejazdow.
+
+### 2026-12-16 — N01 KROK 2a: beta z punktow A (P078)
+
+- `data/e2a3_final_k_profile.csv` = kopia `sql_tsd_fwd\tabele\e2a3_final_k_profile_ptA.csv` (MD5 `0833e3a8dc6827f79993b4b672cd6f01`); `PROVENANCE.md` zaktualizowany, `tab71.csv` oznaczony jako historyczny (nie jest nigdzie domyslny).
+- `to_fwd_scale` nie ma juz domyslnego mnoznika 1,62 (mnoznik zawsze z konfiguracji albo pakietu).
+- **Testy zaktualizowane swiadomie (P078):** beta D0 1,60415 -> 1,41542 (k 0,0161092 -> 0,0139248), D300 1,21602 -> 1,0253, D900 0,333874 -> 0,264816, pozostale pozycje w `test_rules_and_coefficients`; fit T-N1-07 tylko na punktach A (n 414 -> 208, przedzial D0 [1,51323; 1,72669] -> [1,31327; 1,53154]); testy N4 odtwarzajace wyniki zrodlowe podaja beta zrodla 1,60415 jawnie, a nowy test z beta pakietu daje mnoznik 1,5895 [1,5101; 1,6571] (zgodnie z P078). Pelny przebieg po zmianie: 314 zaliczonych, 2 xfail (Q-N4-1).

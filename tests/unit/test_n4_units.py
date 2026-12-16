@@ -144,7 +144,7 @@ def test_correct_pair_values():
     assert math.isnan(correct_pair_values(f, t, [np.nan], [30.0], "main_after")[0][0])      # brak T -> NaN
     with pytest.raises(ValueError):
         correct_pair_values(f, t, [10.0], [30.0], "guideline")
-    assert default_beta_pct() == pytest.approx(1.60415, abs=1e-5)
+    assert default_beta_pct() == pytest.approx(1.41542, abs=1e-5)       # P078 (punkty A); poprzednio 1,60415
 
 
 # --- warunki ---

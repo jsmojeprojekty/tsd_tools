@@ -92,7 +92,7 @@ def test_trapezoid_variant_differs_from_p0_and_has_identities():
 def test_correct_d0_values_and_flags():
     d20, fl = correct_d0([100.0, 100.0, 100.0, 100.0, 100.0], [np.nan, 4.0, 5.0, 30.0, 35.0])
     beta = default_beta_pct() / 100
-    assert beta == pytest.approx(0.0160415, abs=1e-7) and RANGE_C == (5.0, 30.0)
+    assert beta == pytest.approx(0.0141542, abs=1e-7) and RANGE_C == (5.0, 30.0)          # P078; poprzednio 0,0160415
     assert math.isnan(d20[0]) and fl[0] & TsdFlag.T_MISSING
     assert math.isnan(d20[1]) and fl[1] & TsdFlag.T_BELOW_5C
     assert d20[2] == pytest.approx(100 * math.exp(beta * 15)) and fl[2] == 0
@@ -404,7 +404,7 @@ def test_cli_n3_analytic_values_and_xml(tmp_path, make_tsd):
     assert recs[0]["PREDKOSC"] == "72.000000"                                              # 20 m/s * 3,6
     assert float(recs[0]["T_DROGI"]) == pytest.approx(30.0)
     meta = json.loads((out / "T4202504230012_n3_meta.json").read_text(encoding="utf-8"))
-    assert meta["integral"]["integrals_corrected"] is False and meta["correction"]["beta_pct"] == pytest.approx(1.60415, abs=1e-5)
+    assert meta["integral"]["integrals_corrected"] is False and meta["correction"]["beta_pct"] == pytest.approx(1.41542, abs=1e-5)
     rows = pd.read_csv(out / "T4202504230012_rows.csv")
     assert rows["flags_text"].fillna("").str.contains("P0_UNCORRECTED").all() and rows["hampel_rejected"].mean() < 0.05
     summary = pd.read_csv(out / "summary.csv")

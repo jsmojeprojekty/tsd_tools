@@ -19,7 +19,7 @@ from tsdfwd_tools.compare.pipeline import run_n4
 pytestmark = pytest.mark.reference
 
 Z15_REL = Path("wymiana") / "wyniki" / "z15" / "Z15_temperatury_par.csv"
-BETA_D0_PCT = 1.6041459432458258        # wartosc uzyta w zrodle (z bazy); pakiet: 1,60415 z CSV (roznica < 1e-5)
+BETA_D0_PCT = 1.6041459432458258        # beta uzyta w zrodle (punkty A+B, sprzed P078): testy odtwarzajace wyniki zrodlowe podaja ja jawnie
 
 
 def _csv(path: Path) -> pd.DataFrame:
@@ -38,18 +38,21 @@ def paths(local_paths, sql_root):
     return {"z15": z15, "tab": tab}
 
 
-@pytest.fixture(scope="module")
-def result(paths, tmp_path_factory):
-    out = tmp_path_factory.mktemp("n4_ref")
+def _run(paths, out, correction):
     cfg = build_n4_config({
         "input": {"pairs_csv": str(paths["z15"]), "meta_csv": str(paths["tab"] / "e2b2_pairs.csv"),
                   "null_pairs_csv": str(paths["tab"] / "e2b2_null_values.csv")},
-        "correction": {"treatments": ["none", "main_after", "k02"], "main_treatment": "main_after"},
+        "correction": {"treatments": ["none", "main_after", "k02"], "main_treatment": "main_after", **correction},
         "measures": {"n_boot": 1000},
         "uncertainty": {"replicates": 9999},
         "output": {"dir": str(out / "wyniki"), "overwrite": True},
     }, base_dir=out)
     return run_n4(cfg)
+
+
+@pytest.fixture(scope="module")
+def result(paths, tmp_path_factory):
+    return _run(paths, tmp_path_factory.mktemp("n4_ref"), {"beta_pct": BETA_D0_PCT})
 
 
 def _row(df, **kw):
@@ -223,3 +226,14 @@ def test_lambda_d0_constant_matches_source(paths):
     assert LAMBDA_D0 == pytest.approx(float(row["lambda_val"]), abs=1e-4) and LAMBDA_D0 == pytest.approx(0.11787, abs=1e-4)
     assert float(row["sigma_tsd"]) == pytest.approx(0.296408, abs=1e-5) and float(row["sigma_fwd"]) == pytest.approx(0.101763, abs=1e-5)
     assert math.isclose(float(row["sigma_fwd"]) ** 2 / float(row["sigma_tsd"]) ** 2, LAMBDA_D0, rel_tol=2e-3)
+
+
+# P078 / N01: te same pary z beta pakietu (punkty A, 1,41542 %/C) -> mnoznik pakietu P2026b
+def test_multiplier_with_packaged_beta_is_p078(paths, tmp_path_factory):
+    res = _run(paths, tmp_path_factory.mktemp("n4_p078"), {})
+    assert res["meta"]["beta_pct_used"] == pytest.approx(1.41542, abs=1e-5)
+    got = _row(res["agreement"], variant="main_after")
+    assert got["n_pairs"] == 5511 and got["median_ratio"] == pytest.approx(1.5895, abs=5e-5)
+    conv = res["conversion"].iloc[0]
+    assert conv["form"] == "proportional" and conv["factor"] == pytest.approx(1.5895, abs=5e-5)
+    assert (conv["factor_lo"], conv["factor_hi"]) == pytest.approx((1.5101, 1.6571), abs=5e-5)

@@ -1,4 +1,5 @@
-"""T-N1-07: odtworzenie wspolczynnikow z e2a3_final_k_profile.csv (scope lacznie) z wizyt e2a3_visits (tylko odczyt)."""
+"""T-N1-07: odtworzenie wspolczynnikow z e2a3_final_k_profile.csv (scope lacznie) z wizyt e2a3_visits (tylko odczyt).
+Od N01 pakiet ma wariant P078: tylko punkty A (n = 208; poprzednio punkty A+B, n = 414)."""
 
 from __future__ import annotations
 
@@ -27,6 +28,7 @@ def fitted(sql_root, tmp_path_factory):
         visits = pd.read_sql("SELECT * FROM e2a3_visits", con)
     finally:
         con.close()
+    visits = visits[visits["point_code"].str.endswith("_A")]                     # P078: tylko punkty A
     tmp = tmp_path_factory.mktemp("fit_ref")
     visits.to_csv(tmp / "e2a3_visits.csv", index=False)
     cfg = {
@@ -47,7 +49,7 @@ def fitted(sql_root, tmp_path_factory):
 def test_all_indicators_present_and_n(fitted):
     got, ref = fitted
     assert list(got.index) == INDICATORS
-    assert (got["n"] == 414).all() and (ref.loc[INDICATORS, "n"] == 414).all()
+    assert (got["n"] == 208).all() and (ref.loc[INDICATORS, "n"] == 208).all()
 
 
 def test_point_estimates_match_source(fitted):
@@ -58,8 +60,8 @@ def test_point_estimates_match_source(fitted):
 
 
 @pytest.mark.parametrize("ind, beta_pct, k", [
-    ("D0", 1.60415, 0.0161092), ("D300", 1.21602, 0.0123428), ("D900", 0.333874, 0.00328817),
-    ("SCI300", 3.24407, 0.0301423), ("BDI", 2.8704, 0.0283985), ("BCI", 1.92233, 0.0187039)])
+    ("D0", 1.41542, 0.0139248), ("D300", 1.0253, 0.0103277), ("D900", 0.264816, 0.00263131),                  # P078, punkty A
+    ("SCI300", 3.07441, 0.0270381), ("BDI", 2.57306, 0.0250574), ("BCI", 1.90412, 0.0185949)])
 def test_prompt_values(fitted, ind, beta_pct, k):
     got, _ = fitted
     assert got.loc[ind, "beta_pct"] == pytest.approx(beta_pct, abs=5e-5)
@@ -73,7 +75,7 @@ def test_bootstrap_intervals_close_to_source(fitted):
     for ind in INDICATORS:
         assert got.loc[ind, "beta_lo"] == pytest.approx(ref.loc[ind, "beta_lo"], abs=0.01), ind
         assert got.loc[ind, "beta_hi"] == pytest.approx(ref.loc[ind, "beta_hi"], abs=0.01), ind
-    assert (got.loc["D0", "beta_lo"], got.loc["D0", "beta_hi"]) == pytest.approx((1.51323, 1.72669), abs=0.005)
+    assert (got.loc["D0", "beta_lo"], got.loc["D0", "beta_hi"]) == pytest.approx((1.31327, 1.53154), abs=0.005)
 
 
 def test_fitted_file_used_by_n1(fitted, tmp_path, drops_xlsx, stations_xlsx):

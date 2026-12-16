@@ -76,7 +76,7 @@ def load_coefficients(set_name: str = "e2a3_full", scope: str = "lacznie", path=
     """Wczytuje zestaw wspolczynnikow z danych pakietu.
 
     e2a3_full: pelna precyzja z e2a3_final_k_profile.csv (dopasowanie 5 <= T < 30 C, T_mid z czujnikow), zbior `scope`.
-    tab71: Tab. 7.1 raportu (wartosci zaokraglone)."""
+    tab71: Tab. 7.1 raportu (wartosci zaokraglone; historyczne, sprzed P078)."""
     if set_name == "e2a3_full":
         rows = [r for r in _read_csv("e2a3_final_k_profile.csv") if r["scope"] == scope]
         k = {r["indicator"]: float(r["k_guide"]) for r in rows}
@@ -87,7 +87,7 @@ def load_coefficients(set_name: str = "e2a3_full", scope: str = "lacznie", path=
             "scope": scope,
             "fit_range_c": "5 <= T < 30",
             "n_visits": sorted(n)[0] if len(n) == 1 else sorted(n),
-            "source": "sql_tsd_fwd/tabele/e2a3_final_k_profile.csv (P040)",
+            "source": "sql_tsd_fwd/tabele/e2a3_final_k_profile_ptA.csv (P078, punkty A)",
         }
     elif set_name == "tab71":
         rows = _read_csv("tab71.csv")

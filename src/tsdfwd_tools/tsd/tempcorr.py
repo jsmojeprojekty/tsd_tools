@@ -40,6 +40,7 @@ def correct_d0(d0_um, t12_c, beta_pct: float | None = None, range_c=RANGE_C, t_r
     return d20, flags
 
 
-def to_fwd_scale(d0_20, multiplier: float = 1.62):
-    """D0_FWD,20 = m * d0_TSD,20 (mnoznik; wazny dla wartosci odcinkowych >= 100 m; domyslnie 1,62 [1,54; 1,68])."""
+def to_fwd_scale(d0_20, multiplier: float):
+    """D0_FWD,20 = m * d0_TSD,20 (mnoznik z konfiguracji albo z pakietu metody, bez wartosci domyslnej; wazny dla wartosci
+    odcinkowych >= 100 m)."""
     return np.asarray(d0_20, float) * multiplier

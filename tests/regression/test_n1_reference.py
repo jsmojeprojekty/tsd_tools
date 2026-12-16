@@ -17,7 +17,8 @@ from tsdfwd_tools.fwd.diagnostics import band_mean, l20_error
 
 pytestmark = pytest.mark.reference
 
-# stale k regul R4 wpisane w zrodle (e2aR2_rules_R4.py: K_R4, zaokraglone z e2a3_final_k_profile.csv)
+# stale k regul R4 wpisane w zrodle (e2aR2_rules_R4.py: K_R4, zaokraglone z e2a3_final_k_profile.csv sprzed P078, punkty A+B);
+# to odtworzenie pasm raportu z jego stalymi, nie wspolczynniki pakietu
 K_R4 = {"D0": 0.01611, "D300": 0.01234, "D600": 0.00703, "D900": 0.00329}
 THAW_MONTHS = ("02", "03")
 BANDS = {"15_20": (15.0, 20.0), "20_25": (20.0, 25.0), "25_30": (25.0, 30.0), "30_35": (30.0, 35.0)}
@@ -28,16 +29,17 @@ def _md5(path: Path) -> str:
 
 
 def test_packaged_coefficients_identical_to_source(sql_root):
-    src = sql_root / "tabele" / "e2a3_final_k_profile.csv"
+    src = sql_root / "tabele" / "e2a3_final_k_profile_ptA.csv"                 # P078 (N01): punkty A
     pkg = Path(__file__).resolve().parents[2] / "src" / "tsdfwd_tools" / "data" / "e2a3_final_k_profile.csv"
     assert _md5(src) == _md5(pkg)
 
 
 def test_prompt_reference_coefficients():
     t = load_coefficients("e2a3_full")
-    assert t.k("D0") == pytest.approx(0.0161092, abs=1e-7) and t.beta("D0") * 100 == pytest.approx(1.60415, abs=1e-5)
-    assert t.k("D300") == pytest.approx(0.0123428, abs=1e-7) and t.beta("D300") * 100 == pytest.approx(1.21602, abs=1e-5)
-    assert t.k("D900") == pytest.approx(0.00328817, abs=1e-8) and t.beta("D900") * 100 == pytest.approx(0.333874, abs=1e-6)
+    # P078 (punkty A), poprzednio (A+B): D0 0,0161092 / 1,60415; D300 0,0123428 / 1,21602; D900 0,00328817 / 0,333874
+    assert t.k("D0") == pytest.approx(0.0139248, abs=1e-7) and t.beta("D0") * 100 == pytest.approx(1.41542, abs=1e-5)
+    assert t.k("D300") == pytest.approx(0.0103277, abs=1e-7) and t.beta("D300") * 100 == pytest.approx(1.0253, abs=1e-5)
+    assert t.k("D900") == pytest.approx(0.00263131, abs=1e-8) and t.beta("D900") * 100 == pytest.approx(0.264816, abs=1e-6)
 
 
 def _visits(sql_root):
@@ -135,5 +137,5 @@ def test_mdb_end_to_end(sql_root, tmp_path):
     # zrzut 1 i 2 w pliku: D1 = 404,8 / 398,7 kN 57,54 / 57,38 (normalizacja 50 kN)
     expected_d0 = np.mean([404.79998779296875 * 50 / 57.540000915527344, 398.70001220703125 * 50 / 57.38000106811523])
     assert first["D0"] == pytest.approx(expected_d0, abs=1e-3)
-    assert first["D0_20"] == pytest.approx(first["D0"] * math.exp(0.0160415 * (20.0 - 22.0)), abs=1e-3)
+    assert first["D0_20"] == pytest.approx(first["D0"] * math.exp(0.0141542 * (20.0 - 22.0)), abs=1e-3)
     assert not (t[list(GEOPHONES)].isna().any().any())     # uklad geofonow 0..1800 dopasowany po x1..x9

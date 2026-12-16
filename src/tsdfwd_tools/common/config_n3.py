@@ -36,7 +36,7 @@ class N3Hampel:
 
 @dataclass
 class N3Correction:
-    beta_pct: float | None = None                        # domyslnie beta D0 z zestawu e2a3_full (1,60415 %/C)
+    beta_pct: float | None = None                        # domyslnie beta D0 z zestawu e2a3_full (1,41542 %/C)
     range_c: list = field(default_factory=lambda: [5.0, 30.0])
     t_ref_c: float = T_REF_C
 

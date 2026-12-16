@@ -113,11 +113,11 @@ def test_cli_end_to_end_values(tmp_path, drops_xlsx, stations_xlsx):
     assert len(table) == 121 and (out / "summary.csv").is_file()
     meta = json.loads((out / "Drops50_1M_1_tempcorr_meta.json").read_text(encoding="utf-8"))
     assert meta["correction"]["variant"] == "B" and meta["correction"]["coefficients"]["set"] == "e2a3_full"
-    # stacja 1: D1 znormalizowane (srednia dwoch zrzutow), T = 18 C, wspolczynnik D0 beta = 1,60415 %/C
+    # stacja 1: D1 znormalizowane (srednia dwoch zrzutow), T = 18 C, wspolczynnik D0 beta = 1,41542 %/C (P078; poprzednio 1,60415)
     st1 = table[table.station_id == 1].iloc[0]
     expected_d0 = np.mean([168.800003 * 50 / 49.34, 169.199997 * 50 / 49.44])
     assert st1["D0"] == pytest.approx(expected_d0, abs=1e-3)
-    assert st1["D0_20"] == pytest.approx(expected_d0 * np.exp(0.0160415 * 2.0), abs=1e-3)
+    assert st1["D0_20"] == pytest.approx(expected_d0 * np.exp(0.0141542 * 2.0), abs=1e-3)
     assert st1["SCI300_20"] == pytest.approx(st1["D0_20"] - st1["D300_20"], abs=1e-9)
     assert st1["t_status"] == "entry_first" and st1["flags"] == 0
     assert table[table.station_id == 2].iloc[0]["flags_text"] == "T_CARRIED"

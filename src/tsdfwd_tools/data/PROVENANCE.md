@@ -1,16 +1,20 @@
 # Pochodzenie plikow danych pakietu
 
 ## e2a3_final_k_profile.csv
-- zrodlo: `C:\projects\sql_tsd_fwd\tabele\e2a3_final_k_profile.csv`, stan 2026-10-15 12:45, MD5 `ac5f657401c75b81d67b74ace4fbb7b0`
-  (kopia bajt w bajt; repozytorium zrodlowe `c67f7fe`).
+- zrodlo: `C:\projects\sql_tsd_fwd\tabele\e2a3_final_k_profile_ptA.csv` (P078: tylko punkty A, z regula R_D0), MD5
+  `0833e3a8dc6827f79993b4b672cd6f01` (kopia bajt w bajt, pod nazwa `e2a3_final_k_profile.csv`; kopia z 2026-12-16, zlecenie N01).
+  Zbior `lacznie`: D0 beta 1,41542 %/C, k 0,0139248, n = 208 wizyt. Poprzednia kopia (punkty A+B, `e2a3_final_k_profile.csv`
+  ze stanu 2026-10-15, MD5 `ac5f657401c75b81d67b74ace4fbb7b0`, D0 beta 1,60415 %/C, n = 414) zostaje w historii repozytorium.
 - Zawartosc: wspolczynniki korekty temperaturowej k (`k_guide`, postac liniowa) i beta (`beta_pct` [%/C], postac wykladnicza)
   dla 12 wskaznikow (D0..D1800, SCI300, BDI, BCI) w trzech zbiorach (`TN`, `PODKOWA`, `lacznie`); pochodzenie: P040 (E3F),
-  wizyty z T_mid z czujnikow stacji 5 <= T < 30 C, bez stycznia, efekt staly punkt x miesiac, log-link (quasi-Poisson),
-  500 replik bootstrapu po dniach (CI). Uzywany jest zbior `lacznie` (n = 414 wizyt).
+  wizyty (punkty A) z T_mid z czujnikow stacji 5 <= T < 30 C, bez stycznia, efekt staly punkt x miesiac, log-link (quasi-Poisson),
+  500 replik bootstrapu po dniach (CI). Uzywany jest zbior `lacznie` (n = 208 wizyt).
 - Uwaga: wspolczynniki wyznaczone na pakietach 24-25 cm (stanowiska TN i Podkowa), jeden rok danych; wskazniki SCI300/BDI/BCI
   z tego pliku NIE sa uzywane do korekty (wskazniki liczone wylacznie z ugiec skorygowanych).
 
 ## tab71.csv
+- **HISTORYCZNY** (D-N1, 2026-12-16): wartosci sprzed P078 (punkty A+B). Nie uzywac w obliczeniach; zostaje tylko do odtworzenia
+  przykladow raportu i testow (`coefficient_set: tab71` wybierany jawnie, nigdzie nie jest domyslny).
 - zrodlo: raport PW.S-1063 v1.12, Tab. 7.1 (wartosci zaokraglone; D450 0,0096->0,010, D900 0,00329->0,003, D300 0,01234->0,012).
 
 ## params_TN.json

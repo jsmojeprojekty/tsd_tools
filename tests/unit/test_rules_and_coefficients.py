@@ -69,10 +69,13 @@ def test_matches_source_apply_rule(param):
 
 
 # T-N1-01: wspolczynniki scope lacznie z e2a3_final_k_profile.csv (dane pakietu)
+# P078 (N01, tylko punkty A, n = 208). Poprzednie wartosci (punkty A+B, n = 414): D0 0,0161092/1,60415, D200 0,0140162/1,38103,
+# D300 0,0123428/1,21602, D450 0,00958895/0,954185, D600 0,00702971/0,70652, D900 0,00328817/0,333874, D1200 0,00214063/0,216493,
+# D1500 0,00215554/0,215758, D1800 0,00271306/0,269251, SCI300 k 0,0301423, BCI beta 1,92233.
 E2A3_LACZNIE = {
-    "D0": (0.0161092, 1.60415), "D200": (0.0140162, 1.38103), "D300": (0.0123428, 1.21602),
-    "D450": (0.00958895, 0.954185), "D600": (0.00702971, 0.70652), "D900": (0.00328817, 0.333874),
-    "D1200": (0.00214063, 0.216493), "D1500": (0.00215554, 0.215758), "D1800": (0.00271306, 0.269251),
+    "D0": (0.0139248, 1.41542), "D200": (0.0116294, 1.16229), "D300": (0.0103277, 1.0253),
+    "D450": (0.00811767, 0.808303), "D600": (0.00618657, 0.618325), "D900": (0.00263131, 0.264816),
+    "D1200": (0.00120888, 0.123366), "D1500": (0.00107202, 0.109372), "D1800": (0.00122142, 0.123973),
 }
 
 
@@ -86,10 +89,10 @@ def test_e2a3_full_coefficients(name):
 
 def test_e2a3_full_meta_and_indices_in_file():
     table = load_coefficients("e2a3_full")
-    assert table.meta["scope"] == "lacznie" and table.meta["n_visits"] == 414
+    assert table.meta["scope"] == "lacznie" and table.meta["n_visits"] == 208
     # wskazniki w pliku (nie uzywane do korekty) — kontrola odczytu
-    assert table.k("SCI300") == pytest.approx(0.0301423, abs=1e-9)
-    assert table.beta("BCI") == pytest.approx(0.0192233, abs=1e-9)
+    assert table.k("SCI300") == pytest.approx(0.0270381, abs=1e-9)
+    assert table.beta("BCI") == pytest.approx(0.0190412, abs=1e-9)
 
 
 def test_tab71_is_rounded_set():

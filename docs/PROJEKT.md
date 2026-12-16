@@ -322,20 +322,20 @@ Legenda: tolerancja 0,01 w jednostce wielkosci, chyba ze podano inaczej. `@refer
 ### 6.1 N1 (E1)
 | ID | Test | Wartosc referencyjna | Tolerancja | Zrodlo |
 |---|---|---|---|---|
-| T-N1-01 | Wspolczynniki z pakietowego CSV zgodne z `e2a3_final_k_profile.csv` (scope lacznie) | D0 k 0,0161092 / beta 1,60415; D300 0,0123428 / 1,21602; D900 0,00328817 / 0,333874; D200 0,0140162 / 1,38103; D450 0,00958895 / 0,954185; D600 0,00702971 / 0,70652; D1200 0,00214063 / 0,216493; D1500 0,00215554 / 0,215758; D1800 0,00271306 / 0,269251 | 1e-9 (identyczne pliki) | @unit |
+| T-N1-01 | Wspolczynniki z pakietowego CSV zgodne z `e2a3_final_k_profile_ptA.csv` (P078, punkty A; scope lacznie) | D0 k 0,0139248 / beta 1,41542; D300 0,0103277 / 1,0253; D900 0,00263131 / 0,264816; D200 0,0116294 / 1,16229; D450 0,00811767 / 0,808303; D600 0,00618657 / 0,618325; D1200 0,00120888 / 0,123366; D1500 0,00107202 / 0,109372; D1800 0,00122142 / 0,123973 (przed P078: D0 0,0161092 / 1,60415) | 1e-9 (identyczne pliki) | @unit |
 | T-N1-02 | `apply_correction` linear/exp analitycznie; identycznosc przy T=20; odwracalnosc | D0=200, T=10: A 232,000 / B 234,702; T=5: A 248,000 / B 254,250; T=25: A 184,000 / B 184,623; T=30: A 168,000 / B 170,429; D300=150, T=10: A 168,000 / B 169,463 | 1e-3 (obl. wlasne) | @unit |
 | T-N1-03 | Zgodnosc z `e2aR2_rules.apply_rule` dla tych samych wejsc (kod zrodlowy w `tests\data\ref_apply_rule.py` z naglowkiem pochodzenia) | wartosc identyczna | 1e-9 | @unit |
 | T-N1-04 | Wskazniki: SCI300_20 = D0_20 - D300_20, BDI, BCI; przyklad D0=200, D300=150, T=10: A 64,000 / B 65,239 | j.w. | 1e-3 | @unit |
 | T-N1-05 | Normalizacja 50 kN: D*50/F; zrzuty nieosadcze; wybor zrzutu | analitycznie | 1e-9 | @unit |
 | T-N1-06 | Flagi: T<5, T poza zakresem A/B, brak T, 20,4, przeniesiona (klasyfikacja `classify_session` na wycinku sesji) | oczekiwane etykiety | dokladnie | @unit |
-| T-N1-07 | Fit: `qp_fit_nd` / `fit_k_profile` na `e2a3_visits` (848 wizyt; 414 z T_mid 5-30 bez stycznia) odtwarzaja wspolczynniki | D0 beta 1,60415 +-5e-5; k 0,0161092 +-3e-6; SCI300 beta 3,24407; BDI 2,8704; BCI 1,92233 | j.w. | @reference (E1 lub pominiete jesli modul fit poza zakresem) |
+| T-N1-07 | Fit: `qp_fit_nd` / `fit_k_profile` na `e2a3_visits` (848 wizyt; od P078 tylko punkty A: 208 z T_mid 5-30 bez stycznia) odtwarzaja wspolczynniki | D0 beta 1,41542 +-5e-5; k 0,0139248 +-3e-6; SCI300 beta 3,07441; BDI 2,57306; BCI 1,90412 (przed P078: 1,60415 przy 414 wizytach) | j.w. | @reference (E1 lub pominiete jesli modul fit poza zakresem) |
 | T-N1-08 | Pasma R4 (`l20_error` + `band_mean` na `e2a3_visits`): D0 lacznie no_thaw | 15-20: -0,224 %; 20-25: +0,220 %; 25-30: -1,064 %; 30-35: -3,762 % (n_with_ref 108/110/49/25) | 0,01 pp | @reference (E1 jesli odtworzenie procedury testu w zakresie; inaczej E2) |
-| T-N1-09 | Regresja na pliku FWD (XLSX Drops/stations 50_1M): pelny potok; porownanie z recznym obliczeniem | 121 stacji; stacja 1: D0 = srednia 2 zrzutow znormalizowanych do 50 kN; D0_20 = D0*exp(0,0160415*(20-T)); SCI300_20 = D0_20 - D300_20 | 1e-3 (D0), 1e-9 (SCI) | @unit (wycinek <= kilka MB) |
+| T-N1-09 | Regresja na pliku FWD (XLSX Drops/stations 50_1M): pelny potok; porownanie z recznym obliczeniem | 121 stacji; stacja 1: D0 = srednia 2 zrzutow znormalizowanych do 50 kN; D0_20 = D0*exp(0,0141542*(20-T)); SCI300_20 = D0_20 - D300_20 | 1e-3 (D0), 1e-9 (SCI) | @unit (wycinek <= kilka MB) |
 
 ### 6.2 N4 (E2)
 | ID | Test | Wartosc referencyjna | Tolerancja | Zrodlo |
 |---|---|---|---|---|
-| T-N4-01 | `z15_pary_wejscia.csv` + `Z15_temperatury_par.csv` -> `main_after`: mediana ilorazu, SD log, r, rho, CCC, Deming | 1,61584 (SD log 0,321151; r 0,659578; rho 0,580602; CCC 0,346871; Deming log-log 0,958655 / 0,642298); 5511 par; 36 sesji | punktowe 1e-5; mediana 0,01 | @reference |
+| T-N4-01 | `z15_pary_wejscia.csv` + `Z15_temperatury_par.csv` -> `main_after`: mediana ilorazu, SD log, r, rho, CCC, Deming (odtworzenie zrodla: beta 1,60415 podana jawnie; z beta pakietu 1,41542 mediana 1,5895 [1,5101; 1,6571], P078) | 1,61584 (SD log 0,321151; r 0,659578; rho 0,580602; CCC 0,346871; Deming log-log 0,958655 / 0,642298); 5511 par; 36 sesji | punktowe 1e-5; mediana 0,01 | @reference |
 | T-N4-02 | `main_before` | 1,40644; SD 0,342756; r 0,611999; rho 0,503964; CCC 0,424149; Deming 1,05235 / 0,106303; lambda 0,1178696 | 1e-5 | @reference |
 | T-N4-03 | r i rho w obrebie sesji W5 (z `lustro`) | r 0,403905 (0,403); rho 0,338739; none 0,407298; k02 0,402391 | 5e-4 | @reference |
 | T-N4-04 | Pary zerowe (`e2b2_null_values` + z15): mediana ilorazu, r globalne | 1,5952 / 1,6098 / 1,5932; r 0,5169 / 0,5242 / 0,4076 | 2e-3 | @reference |
