@@ -500,3 +500,12 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 
 - `fwd/quality.r_d0` (P076, D-N4): czasza z dowolnym Di > D0 (nierownosc ostra) = blad pomiaru. N1: flaga `BOWL_DI_GT_D0`, `D*_20` i wskazniki puste, surowe `D*` zostaja w tabeli. Sprawdzana na czaszy uzywanej przez N1 (po regule zrzutu), nie na kazdym zrzucie osobno. Nie dotyczy lancucha TSD (A2).
 - `data/tab71.csv` oznaczony w `PROVENANCE.md` jako historyczny (w commicie 2a).
+
+### 2026-12-16 — N01 KROK 1: diagnoza poziomu surowego A2 — STOP przed KROK 3
+
+- 28 przejazdow A2 i 24 przejazdy sieci z par mnoznika (P065), plus 6 sieciowych z zestawem zer nominalnych A; wszystko tylko do odczytu. Raport i tabele poza repozytorium: `dane_siec\A2_korekta\RAPORT_A2_P2026b.md`, `diagnoza_N01\`.
+- Udzial waznych d0 B_1510off: A2 0,41; siec 2024 0,58, 2025 0,44, 2026 0,69. Niewazne d0 B_1510off czestsze przy malych ugieciach (nominalne d0 114 um gdy wazne, 60 um gdy niewazne).
+- Iloraz d0 B_1510off / nominalne (mediana w parach wierszy): A2 0,51; siec 2024 0,27, 2025 0,23, 2026 0,94; ten sam zestaw zer nominalnych co A2 (A, poza parami) 0,59. Mianownik zalezy od kalibracji producenta (A/B/C), wiec porownanie miedzy latami jest zaklocone.
+- Obciazenie median okien 10 m przez pomijanie niewaznych d0: A2 +35 % (siec 2024 +39 %, 2025 +62 %, 2026 +2 %).
+- Warunki STOP spelnione: **KROK 3 i 4 nie wykonane**, czekaja na decyzje Jacka. KROK 2 wykonany; `make_xlsx_P2026b.py` i `tsd_dsn_A2_P2026b.yaml` przygotowane, nieuruchomione.
+- T4202605120001: kanal 0,110 i d0 calkowicie puste. Pliki wydane: 31/31 identyczne (MD5) z oryginalami.
