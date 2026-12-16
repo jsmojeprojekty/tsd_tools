@@ -11,6 +11,7 @@ from scipy.interpolate import PchipInterpolator
 
 from tsdfwd_tools.cli.main import main
 from tsdfwd_tools.common.config import ConfigError
+from tsdfwd_tools.common.config_n3 import load_n3_config
 from tsdfwd_tools.common.config_n3 import build_n3_config
 from tsdfwd_tools.tsd.constants import CHANNELS_9, XS_SORTED
 from tsdfwd_tools.tsd.filters import hampel_outliers, window_rows
@@ -424,7 +425,7 @@ def test_n3_position_offset_follows_lag_convention(tmp_path, make_tsd):
 
 
 def test_hampel_rejects_whole_bowl_and_window_median_is_robust(tmp_path, make_tsd):
-    tsd = make_tsd(n=120, spike_rows=(60,), d0_base=180.0)
+    tsd = make_tsd(n=120, spike_rows=(60,), d0_base=60.0)             # skok 360 um: ponizej progu d0_max_um, lapie go Hampel
     cfg = _cfg(tmp_path, tsd, xml_uc={"enabled": False})
     assert main(["tsd_network", "--config", str(cfg)]) == 0
     rows = pd.read_csv(tmp_path / "out" / "T4202504230012_rows.csv")
@@ -596,3 +597,18 @@ def test_uc_fill_comment_keeps_structure(tmp_path):
     text = p.read_text(encoding="utf-8")
     assert "<!-- FILL_WIDE DYSTANS=20 -->" in text and text.count("<!--") == 1 and "FILL_FLAG" not in text
     assert validate_uc_structure(p) == []
+
+
+def test_n3_d0_above_limit_rejects_the_whole_bowl(tmp_path, make_tsd):
+    """Domyslny prog 1000 um: d0 2400 (6 x 400) odrzucone razem z calkami takze bez Hampla; null = bez progu."""
+    tsd = make_tsd(n=60, d0_base=400.0, spike_rows=(30,))
+    for limit, rejected in ((1000.0, True), (None, False)):
+        cfg = _cfg(tmp_path, tsd, xml_uc={"enabled": False}, processing={"d0_max_um": limit, "hampel": {"enabled": False}})
+        assert main(["tsd_network", "--config", str(cfg)]) == 0
+        row = pd.read_csv(tmp_path / "out" / "T4202504230012_rows.csv").iloc[30]
+        assert ("D0_ABOVE_LIMIT" in row["flags_text"]) is rejected and "D0_INVALID" not in row["flags_text"]
+        assert math.isnan(row["d0_20"]) is rejected and math.isnan(row["a031"]) is rejected
+        assert row["d0"] == pytest.approx(2400.0)                                   # surowa wartosc zostaje w tabeli
+    assert load_n3_config(_cfg(tmp_path, tsd)).processing.d0_max_um == 1000.0
+    with pytest.raises(ConfigError):
+        load_n3_config(_cfg(tmp_path, tsd, processing={"d0_max_um": 0}))

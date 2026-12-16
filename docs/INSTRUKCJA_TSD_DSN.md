@@ -70,6 +70,9 @@ W `output.dir`:
   pakietem, mnoznikiem z przedzialem, odniesieniem mikroodcinkow i beta (**deklarowana niepewnosc pakietu**; format H p. 4.2 nie ma pol metadanych). Nie ma mechanizmow
   poprawiania danych wstecz.
 
+**Prog d0.** Domyslnie 1000 um (siec DSN i nizsze kategorie). Dla autostrad i drog ekspresowych ustaw w konfiguracji przebiegu
+`processing: {d0_max_um: 500}`.
+
 **Wypelnianie okien 10 m (opcjonalne).** `processing: {window_fill: {enabled: true}}` wlacza regule P/R/W z `INSTRUKCJA_N3.md` p. 4;
 `batch_summary.csv` ma wtedy liczby okien na poziom (`n_windows_p/r/w/empty`), a `batch_meta.json` parametry. Domyslnie wylaczone.
 

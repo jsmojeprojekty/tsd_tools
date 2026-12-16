@@ -95,11 +95,15 @@ def process_run(cfg: N3Config, path: Path) -> dict:
     beta_pct = p.correction.beta_pct if p.correction.beta_pct is not None else default_beta_pct()
     d0 = d["d0"].to_numpy(float)
     d0_ok = np.isfinite(d0) & (d0 > 0)
+    above = d0_ok & (d0 > p.d0_max_um) if p.d0_max_um is not None else np.zeros(n, dtype=bool)
+    d0_bad = ~d0_ok
+    d0_ok = d0_ok & ~above                                   # "wazne d0": dodatnie i nie powyzej progu (Hampel nizej)
     d0_20, tflags = correct_d0(np.where(d0_ok, d0, np.nan), t12, beta_pct, tuple(p.correction.range_c), p.correction.t_ref_c)
     if cfg.layer_temp.source == "none":
         d0_20 = np.where(d0_ok, d0, np.nan)                      # d0 bez korekty (allow_uncorrected)
     flags = tflags.copy()
-    flags[~d0_ok] |= int(TsdFlag.D0_INVALID)
+    flags[d0_bad] |= int(TsdFlag.D0_INVALID)
+    flags[above] |= int(TsdFlag.D0_ABOVE_LIMIT)
     d["d0_20"] = d0_20
 
     # calki P0 z 9 nachylen (bez 1,51 m); bez korekty temperaturowej
@@ -122,7 +126,7 @@ def process_run(cfg: N3Config, path: Path) -> dict:
     flags[rej] |= int(TsdFlag.D0_HAMPEL_REJECTED)
     d["hampel_rejected"] = rej
     for col in ["d0_20"] + INT_COLS:
-        d.loc[rej, col] = np.nan
+        d.loc[rej | above, col] = np.nan
 
     gv = gps_valid(d["lat"], d["lon"])
     flags[~gv] |= int(TsdFlag.GPS_INVALID)
@@ -171,7 +175,7 @@ def process_run(cfg: N3Config, path: Path) -> dict:
         "input": {"file": str(path), "md5": _md5(path)}, "header": run.meta, "notes": run.notes,
         "layer_temperature": t_source,
         "correction": {"form": "exponential", "beta_pct": beta_pct, "range_c": p.correction.range_c, "t_ref_c": p.correction.t_ref_c},
-        "hampel": asdict(p.hampel), "window_m": p.window_m, "min_rows_in_window": p.min_rows_in_window,
+        "hampel": asdict(p.hampel), "d0_max_um": p.d0_max_um, "n_d0_above_limit": int(above.sum()), "window_m": p.window_m, "min_rows_in_window": p.min_rows_in_window,
         "integral": {"method": "pchip_dense_trapezoid", "step_m": p.integral_step_m, "channels": list(CHANNELS_9),
                      "integrals_corrected": False},
         "position_offset_m": p.position_offset_m, "scale": "tsd", "fwd_scale": ff, "qc_gps_gyro": {k: v for k, v in qc.items()},

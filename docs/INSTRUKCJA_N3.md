@@ -46,6 +46,7 @@ brak innych waznych d0. Funkcja: `tsdfwd_tools.tsd.window.select_window` (wspoln
 | `layer_temp.source` | `csv` | `csv` (wynik N2), `constant` (jedna wartosc), `none` (bez korekty, z `allow_uncorrected: true`) |
 | `processing.window_m` | 5 | polowka okna; dopuszczalnie 10 |
 | `processing.hampel` | wlaczony, 10 m, k = 3 | |
+| `processing.d0_max_um` | 1000 | d0 (przed korekta temperaturowa) powyzej progu = blad pomiaru, odrzucana cala czasza. 1000: siec DSN i drogi nizszych kategorii; **autostrady i drogi ekspresowe: ustaw 500**; `null` = bez progu |
 | `processing.window_fill` | `enabled: false`, `min_rows_sparse: 1`, `wide_half_m: 10`, `min_rows_wide: 2` | wypelnianie okien (p. 4); wartosci to wybor projektu, nie norma |
 | `processing.aggregate_m` | `[50, 100]` | |
 | `processing.position_offset_m` | **0** | patrz p. 6 |
@@ -84,7 +85,7 @@ Plik: UTF-8 bez BOM, konce linii LF. Struktura jest sprawdzana wewnetrznie; **wa
 dostarczeniu schematu** — do tego czasu plik trzeba traktowac jako zgodny z opisem z zalacznika H, ale niezweryfikowany schematem.
 
 ## 8. Flagi (kolumna `flags_text`)
-`T_MISSING`, `T_BELOW_5C`, `T_ABOVE_RANGE` (temperatura: brak / < 5 C / > 30 C), `D0_INVALID`, `D0_HAMPEL_REJECTED`, `SLOPE_MISSING`,
+`T_MISSING`, `T_BELOW_5C`, `T_ABOVE_RANGE` (temperatura: brak / < 5 C / > 30 C), `D0_INVALID`, `D0_HAMPEL_REJECTED`, `D0_ABOVE_LIMIT` (d0 powyzej `d0_max_um`), `SLOPE_MISSING`,
 `P0_UNCORRECTED` (stala adnotacja calek), `FILL_SPARSE` i `FILL_WIDE` (okno wypelnione, p. 4), `INTEGRAL_NONPOSITIVE`, `WINDOW_FEW_ROWS`, `LOW_GOF_SHARE` (udzial czasz GoF >= 0,5 w oknie < 50 %;
 GoF jest atrybutem, nie filtrem), `GPS_INVALID`, `FILE_NOT_RECALIBRATED` (pusty `Re-calibrationfile`: to nie jest eksport B_1510off),
 `FILE_MISSING_CHANNEL`, `FILE_SCALE_SUSPECT` (krok pikietazu odbiega od 1 m), `FILE_YEAR_OUT_OF_RANGE` (rok przed 2024), `GYRO_GPS_NOT_OK`,

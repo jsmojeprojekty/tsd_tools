@@ -55,6 +55,7 @@ class N3Processing:
     integral_step_m: float = 0.001
     window_m: float = 5.0                                # +-5 m (dopuszczalnie 10)
     min_rows_in_window: int = 3
+    d0_max_um: float | None = 1000.0                     # d0 (przed korekta) > progu = blad pomiaru, odrzut calej czaszy; A/S: 500; null = bez progu
     gof_threshold: float = 0.5                           # atrybut okna (udzial czasz GoF >= 0,5)
     aggregate_m: list = field(default_factory=lambda: [50, 100])
     position_offset_m: float = 0.0                       # lag polozenia ugiec (konwencja projektu: -4,8 => pos = pikietaz + 4,8 m); domyslnie 0 (decyzja Jacka)
@@ -136,6 +137,8 @@ def build_n3_config(data: dict, base_dir=".") -> N3Config:
         raise ConfigError("processing: szerokosci okien i krok calkowania musza byc dodatnie")
     if p.min_rows_in_window < 1:
         raise ConfigError("processing.min_rows_in_window >= 1")
+    if p.d0_max_um is not None and not p.d0_max_um > 0:
+        raise ConfigError("processing.d0_max_um musi byc dodatni (null = bez progu)")
     f = p.window_fill
     if f.enabled and not (1 <= f.min_rows_sparse <= p.min_rows_in_window and f.min_rows_wide >= 1 and f.wide_half_m >= p.window_m):
         raise ConfigError("processing.window_fill: 1 <= min_rows_sparse <= min_rows_in_window, min_rows_wide >= 1, wide_half_m >= window_m")

@@ -26,6 +26,7 @@ class TsdFlag(enum.IntFlag):
     SCALE_FWD_UNVERIFIED = 1 << 16   # wartosc przeliczona mnoznikiem na skale FWD (dla D_200, D_300 niezweryfikowane)
     FILL_SPARSE = 1 << 17            # okno wypelnione z 1..min_rows-1 wierszy z waznym d0 (window_fill, poziom R)
     FILL_WIDE = 1 << 18              # okno wypelnione z okna rozszerzonego (window_fill, poziom W)
+    D0_ABOVE_LIMIT = 1 << 19         # d0 > processing.d0_max_um (wartosc fizycznie niemozliwa): odrzucona cala czasza
 
 
 def flags_to_text(mask: int) -> str:
