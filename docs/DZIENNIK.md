@@ -509,3 +509,21 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 - Obciazenie median okien 10 m przez pomijanie niewaznych d0: A2 +35 % (siec 2024 +39 %, 2025 +62 %, 2026 +2 %).
 - Warunki STOP spelnione: **KROK 3 i 4 nie wykonane**, czekaja na decyzje Jacka. KROK 2 wykonany; `make_xlsx_P2026b.py` i `tsd_dsn_A2_P2026b.yaml` przygotowane, nieuruchomione.
 - T4202605120001: kanal 0,110 i d0 calkowicie puste. Pliki wydane: 31/31 identyczne (MD5) z oryginalami.
+
+## 2026-12-16 — N02 (zlecenie z DOKTORAT): A2 przeliczenie wewnetrzne i selekcja d0
+
+- Odebrano N02 (`docs\zlecenia\N02_2026-12-16_A2_przeliczenie_i_selekcja_d0.md`): KROK 3-4 z N01 mimo STOP, tylko jako porownanie wewnetrzne (nie do wydania), oraz pytanie, czy mnoznik pakietu kompensuje selekcje d0.
+
+### 2026-12-16 — N02 czesc A: A2 przeliczone na P2026b, porownanie wewnetrzne (nie do wydania)
+
+- `tsd_dsn` i xlsx dla 28 przejazdow: `wyniki_A2_P2026b_wewn\`, `xlsx_B1510off_P2026b_wewn\` (oznaczenie w komentarzu XML i arkuszu "Opis"); zrodla i wyniki z 16.12 bez zmian.
+- D0 FWD P2026b / wydanie: mediana 0,51 (IQR 0,37-0,71), mediany przejazdow 0,40-0,71; wobec P2026: 0,98. Puste wiersze 10 m: wydanie 0,7 %, P2026b 28,7 %.
+- Czynniki (mediany): poziom surowy 0,41, selekcja 1,12, agregacja 0,91, temperatura 1,03, mnoznik 1,09. Selekcja nie tlumaczy obnizki (dziala przeciwnie).
+- W plikach wydanych mnoznik zalezal od ugiecia: FWD = 4,147 * Tkor^0,775.
+
+### 2026-12-16 — N02 czesc B: czy mnoznik kompensuje selekcje d0
+
+- 5511 par (36 sesji), beta 1,4154: nachylenie log(FWD/TSD) wobec log(S) = -0,10 [-0,16; -0,03] (przy stalym udziale i poziomie -0,17); hipoteza kompensacji (-1) odrzucona.
+- Mnoznik w parach podobnych do A2: 1,62-1,66 (pakiet 1,5895 [1,5101; 1,6571]). Pakietu nie zmieniono.
+- Wskaznik "A2 ok. 1,35 na okno" ze zlecenia to stosunek median po oknach; na okno wychodzi 1,14. Policzone oba warianty.
+- Skrypty: `analizy\A2_N02\`; raport i tabele poza repozytorium: `dane_siec\A2_korekta\`.
