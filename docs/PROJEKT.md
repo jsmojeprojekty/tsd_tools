@@ -369,6 +369,7 @@ Legenda: tolerancja 0,01 w jednostce wielkosci, chyba ze podano inaczej. `@refer
 | T-N3-08 | Eksport XML: golden-structure test (struktura z `UC_50_1_M_1.2026.xml`: root, 43 pola, kolejnosc, regexy formatow, puste tylko PROFIL_1/OBC_KPA/blok D-SCI-U_STD, DYSTANS krok 10, `|dKM|`=0,010, UTF-8 bez BOM, LF) + regresja 29 pol typu K na 3 odcinkach | wg [F] 8.2 | dokladnie | @unit/@reference |
 | T-N3-09 | Agregacja 50/100 m: bin = floor(s/step), mediana, prog n; flagi | syntetyczne | dokladnie | @unit |
 | T-N3-10 | Przeliczenie D0_FWD,20 = m*d0_20 (m 1,62; wartosc odniesienia 1,61584 [1,5382; 1,68335]) | analitycznie | 1e-9 | @unit |
+| T-N3-11 | Wypelnianie okien (`window_fill`): poziomy P/R/W/puste, granice okna domkniete i [X, X+10); `enabled: false` = wynik bez zmian; komentarz XML nie zmienia struktury | syntetyczne; na A2 identycznosc z przebiegiem bez opcji | dokladnie | @unit |
 
 ### 6.4 N2 (E4)
 | ID | Test | Wartosc referencyjna | Tolerancja | Zrodlo |

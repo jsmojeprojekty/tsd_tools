@@ -70,6 +70,9 @@ W `output.dir`:
   pakietem, mnoznikiem z przedzialem, odniesieniem mikroodcinkow i beta (**deklarowana niepewnosc pakietu**; format H p. 4.2 nie ma pol metadanych). Nie ma mechanizmow
   poprawiania danych wstecz.
 
+**Wypelnianie okien 10 m (opcjonalne).** `processing: {window_fill: {enabled: true}}` wlacza regule P/R/W z `INSTRUKCJA_N3.md` p. 4;
+`batch_summary.csv` ma wtedy liczby okien na poziom (`n_windows_p/r/w/empty`), a `batch_meta.json` parametry. Domyslnie wylaczone.
+
 ## 8. Ograniczenia
 - XML jest zgodny z opisem z zalacznika H p. 4.2, ale niezweryfikowany wzgledem `UC_Schema.xsd` (schemat ma dostarczyc Jacek); po jego dostarczeniu trzeba rozstrzygnac, czy niepewnosc
   pakietu ma trafic do pol zamiast komentarza.

@@ -231,7 +231,8 @@ def process_file(cfg: DsnConfig, path: Path, trip: dict, out_dir: Path, *, http_
     return {"date": s["date"], "n_rows": s["n_rows"], "n_valid_d0": s["n_valid_d0"], "n2_samples": len(n2["table"]),
             "n2_valid_t12": int(n2["meta"]["n_valid_t_layer"]), "n2_flags": _count_flags(n2["table"]["flags_text"]),
             "n_xml_records": int(len(res["xml_records"])), "fwd_factor": ff["factor"] if ff else None,
-            "fwd_source": f"pakiet {pkg.id}", "xml": xml_path}
+            "fwd_source": f"pakiet {pkg.id}", "xml": xml_path,
+            **{k: s[k] for k in ("n_windows_p", "n_windows_r", "n_windows_w", "n_windows_empty") if k in s}}
 
 
 def run_dsn(cfg: DsnConfig, dry_run: bool = False, *, http_get=None) -> dict:
@@ -287,6 +288,8 @@ def run_dsn(cfg: DsnConfig, dry_run: bool = False, *, http_get=None) -> dict:
                 "n_files": len(files), "n_ok": int((table["status"] == "ok").sum()), "n_error": int((table["status"] == "error").sum()),
                 "temperature": {k: getattr(cfg.temperature, k) for k in ("sample_m", "window_m", "gps_time_basis", "depth_cm", "calibration")},
                 "method_package": package_meta(pkg, md5_verified), "trips": trip_meta}
+        if cfg.processing.get("window_fill"):
+            meta["window_fill"] = dict(cfg.processing["window_fill"])
         meta_path = out_dir / "batch_meta.json"
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         outputs = [summary_path, meta_path]

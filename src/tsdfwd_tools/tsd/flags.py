@@ -24,6 +24,8 @@ class TsdFlag(enum.IntFlag):
     FILE_YEAR_OUT_OF_RANGE = 1 << 14 # rok przejazdu przed 2024 (B_1510off dotyczy 2024-2026)
     GYRO_GPS_NOT_OK = 1 << 15        # test zyroskop-GPS: przesuniecie lub brak rozstrzygniecia
     SCALE_FWD_UNVERIFIED = 1 << 16   # wartosc przeliczona mnoznikiem na skale FWD (dla D_200, D_300 niezweryfikowane)
+    FILL_SPARSE = 1 << 17            # okno wypelnione z 1..min_rows-1 wierszy z waznym d0 (window_fill, poziom R)
+    FILL_WIDE = 1 << 18              # okno wypelnione z okna rozszerzonego (window_fill, poziom W)
 
 
 def flags_to_text(mask: int) -> str:

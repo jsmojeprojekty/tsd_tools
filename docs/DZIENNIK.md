@@ -527,3 +527,13 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 - Mnoznik w parach podobnych do A2: 1,62-1,66 (pakiet 1,5895 [1,5101; 1,6571]). Pakietu nie zmieniono.
 - Wskaznik "A2 ok. 1,35 na okno" ze zlecenia to stosunek median po oknach; na okno wychodzi 1,14. Policzone oba warianty.
 - Skrypty: `analizy\A2_N02\`; raport i tabele poza repozytorium: `dane_siec\A2_korekta\`.
+
+## 2026-12-16 — N03 (zlecenie z DOKTORAT): A2, latanie luk okien 10 m
+
+- Odebrano i wykonano N03 (`docs\zlecenia\N03_2026-12-16_A2_latanie_luk_okien_10m.md`). Regula P/R/W w narzedziu (`processing.window_fill`, domyslnie wylaczone), flagi `FILL_SPARSE`, `FILL_WIDE`; wylaczona daje wyniki identyczne bajt w bajt. Testy 320 passed, 2 xfailed. Pakietu i mnoznika nie zmieniono.
+- KROK 2 (ziarno 20261216): T1 k=2 mediana ilorazu 1,021, T2 1,006 — kryterium 3 % spelnione. T3: trend z poziomem pozorny (regresja do sredniej; przy poziomie z niezaleznych wierszy 0,99-1,02). T4: okna W 1,51 wobec 1,18 dla pelnych (952 okna) — luki prawdopodobnie przy nizszych ugieciach.
+- Puste wiersze 10 m: 28,7 % -> 0,8 % (R 26,2 %, W 1,7 %). Mediany 1 km fill/P2026b: 0,996 (IQR 0,979-1,007; 14 % km poza +-5 %).
+- Wobec wydania 2025 (pasy prawe, mediany km): jppp 1,061, jlpp 1,129 (bez wypelnienia 1,059 i 1,143); wartosc ma 99,5 % wierszy zestawienia 2026 (bylo 65-73 %).
+- Do decyzji: pojedynczy d0 = 20000 um przechodzi przez Hampla w oknie R (1 okno wynikowe 14602 um). Plik odniesienia lezy teraz jako `cal_T4202405210001.raw.pg2` (MD5 bez zmian).
+- Poprawka w `INSTRUKCJA_N3.md`: beta d0 1,41542 %/C (byla stara wartosc 1,60415 sprzed N01).
+- Skrypty: `analizy\A2_N03\`; raport i wyniki poza repozytorium: `dane_siec\A2_korekta\RAPORT_A2_P2026b_fill.md`.

@@ -142,7 +142,7 @@ def process_run(cfg: N3Config, path: Path) -> dict:
     lo_c, hi_c = np.nanmin(d["pos_m"]), np.nanmax(d["pos_m"])
     centers = np.arange(np.ceil(max(lo_c, step_xml) / step_xml) * step_xml, hi_c + 1e-9, step_xml)
     wins = window_medians(d.assign(chainage_m=d["pos_m"]), centers, p.window_m, WIN_VALUE_COLS, "chainage_m", "d0_20", "gof",
-                          p.gof_threshold, p.min_rows_in_window)
+                          p.gof_threshold, p.min_rows_in_window, p.window_fill)
     wins = _window_flags(wins, p.correction.range_c, p.gof_threshold)
     aggs = {}
     for a in p.aggregate_m:
@@ -161,8 +161,11 @@ def process_run(cfg: N3Config, path: Path) -> dict:
         "d0_20_median": float(np.nanmedian(d["d0_20"])) if np.isfinite(d["d0_20"]).any() else np.nan,
     }
     for f in TsdFlag:
-        if f.name != "NONE":
+        if f.name not in ("NONE", "FILL_SPARSE", "FILL_WIDE"):      # flagi okien, nie wierszy
             summary[f"share_{f.name.lower()}"] = float(np.mean((flags & int(f)) != 0)) if n else 0.0
+    if p.window_fill.enabled:
+        counts = {k: int((wins["fill"] == v).sum()) for k, v in (("p", "P"), ("r", "R"), ("w", "W"), ("empty", ""))}
+        summary.update({f"n_windows_{k}": v for k, v in counts.items()})
     meta = {
         "tool": "tsd_network", "version": __version__, "created_at": datetime.now().isoformat(timespec="seconds"),
         "input": {"file": str(path), "md5": _md5(path)}, "header": run.meta, "notes": run.notes,
@@ -175,12 +178,17 @@ def process_run(cfg: N3Config, path: Path) -> dict:
         "note": ("Calki P0 nie sa korygowane temperaturowo (raport 6.1); D_x = d0_20 - P0(x) (d0 skorygowane, calka nie). "
                  "Wartosci DSN (XML) w skali FWD: D_0 jest przeliczone mnoznikiem z N4 (zweryfikowanym dla d0); dla D_200, D_300 i SCI mnoznik jest niezweryfikowany."),
     }
+    if p.window_fill.enabled:
+        meta["window_fill"] = {**asdict(p.window_fill), "n_windows": counts}
     return {"run": run, "rows": d, "windows": wins, "aggs": aggs, "summary": summary, "meta": meta, "qc": qc}
 
 
 def _window_flags(wins: pd.DataFrame, range_c, gof_min: float) -> pd.DataFrame:
     flags = np.zeros(len(wins), dtype=np.int64)
     flags[~wins["window_ok"].to_numpy(bool)] |= int(TsdFlag.WINDOW_FEW_ROWS)
+    if "fill" in wins:
+        flags[wins["fill"].to_numpy() == "R"] |= int(TsdFlag.FILL_SPARSE)
+        flags[wins["fill"].to_numpy() == "W"] |= int(TsdFlag.FILL_WIDE)
     share = wins["gof_share_ge05"].to_numpy(float)
     flags[np.isfinite(share) & (share < 0.5)] |= int(TsdFlag.LOW_GOF_SHARE)
     t = wins["t12_c"].to_numpy(float)
@@ -240,6 +248,8 @@ def build_xml_records(cfg: N3Config, result: dict) -> pd.DataFrame:
             "SCI_200": sci200 * mult, "SCI_300": sci300 * mult, "SCI_SUB": None,
             "D_0": d0m * mult, "D_200": (d0m - sci200) * mult, "D_300": (d0m - sci300) * mult,
         })
+        if r.get("fill") in ("R", "W"):
+            recs[-1]["FILL_FLAG"] = TsdFlag.FILL_SPARSE.name if r["fill"] == "R" else TsdFlag.FILL_WIDE.name
     return pd.DataFrame(recs)
 
 

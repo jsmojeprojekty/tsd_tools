@@ -44,7 +44,15 @@ def write_n3(cfg: N3Config, results: list) -> list:
         if cfg.xml_uc.enabled:
             x = cfg.xml_uc
             p = _target(out_dir / f"UC_{stem}.xml", ow)
-            write_uc_xml(p, res["xml_records"], x.kod_oddz, x.rok, x.schema_location, comment_lines=x.comment_lines)
+            comments = list(x.comment_lines)
+            wf = res["meta"].get("window_fill")
+            if wf:
+                n = wf["n_windows"]
+                comments.append(f"Wypelnianie okien: P (>= {cfg.processing.min_rows_in_window} wazne d0) {n['p']}; "
+                                f"R ({wf['min_rows_sparse']} do {cfg.processing.min_rows_in_window - 1} waznych d0) {n['r']}; "
+                                f"W (okno +-{wf['wide_half_m']:g} m, >= {wf['min_rows_wide']} waznych d0) {n['w']}; puste {n['empty']}. "
+                                "Rekordy R i W oznaczone komentarzem FILL_SPARSE / FILL_WIDE.")
+            write_uc_xml(p, res["xml_records"], x.kod_oddz, x.rok, x.schema_location, comment_lines=comments)
             written.append(p)
         meta = dict(res["meta"])
         meta["xml_uc"] = ({"enabled": True, "profile": cfg.xml_uc.profile, "scale": cfg.xml_uc.scale,

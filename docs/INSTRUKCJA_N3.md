@@ -25,7 +25,7 @@ Opcje: `--dry-run`, `--out-dir`, `--log-level`, `--strict`. W konfiguracji mozna
 ## 4. Co jest liczone (kolejnosc)
 1. Odczyt wierszy co 1 m; kontrola kroku pikietazu i naglowka pliku (problemy sa **flagowane, nie odrzucane**).
 2. Temperatura warstwy 12 cm interpolowana na pikietaz wiersza.
-3. D0 skorygowane do 20 C: wykladniczo, beta = 1,60415 %/C (zakres 5-30 C; poza nim flagi), jak w N1 dla czujnika D0.
+3. D0 skorygowane do 20 C: wykladniczo, beta = 1,41542 %/C (zakres 5-30 C; poza nim flagi), jak w N1 dla czujnika D0.
 4. Filtr Hampela na D0 po korekcie: okno +-10 m, prog 3 x 1,4826 x MAD okna; odrzucenie oznacza odrzucenie calej czaszy wiersza.
 5. Calki nachylen P0 z 9 czujnikow (interpolacja PCHIP, krok 1 mm): odcinki 0-0,31, 0,31-0,61, 0,61-0,91 m i P0(x). **Bez korekty
    temperaturowej** (flaga `P0_UNCORRECTED` — tak wymaga raport 6.1).
@@ -33,12 +33,20 @@ Opcje: `--dry-run`, `--out-dir`, `--log-level`, `--strict`. W konfiguracji mozna
    (nie calka z mediany).
 7. Agregacja do przedzialow 50 i 100 m (`floor(pozycja / krok)`).
 
+**Wypelnianie okien (opcjonalne, `processing.window_fill.enabled`, domyslnie wylaczone).** Dotyczy tylko okien co 10 m (nie agregatow 50/100 m):
+poziom **P** (>= 3 wazne d0 w oknie) — jak wyzej; poziom **R** (1-2 wazne) — mediany tylko z wierszy z waznym d0, flaga `FILL_SPARSE`;
+poziom **W** (0 waznych w oknie, >= 2 wazne w oknie +-10 m od srodka) — mediany z tych wierszy, flaga `FILL_WIDE`; inaczej okno puste.
+W XML flaga jest komentarzem przed rekordem `<DANE>` (schemat nie ma pola na flage), w CSV okien kolumny `fill` i `n_used`. Okna wypelnione
+nie sa rownorzedne z pelnymi: na A2 pojedyncze okno ma duzy rozrzut, a jeden bledny wiersz d0 nie jest odrzucany przez Hampla, gdy w poblizu
+brak innych waznych d0. Funkcja: `tsdfwd_tools.tsd.window.select_window` (wspolna dla XML i xlsx).
+
 ## 5. Ustawienia, o ktorych trzeba wiedziec
 | Klucz | Domyslnie | Uwagi |
 |---|---|---|
 | `layer_temp.source` | `csv` | `csv` (wynik N2), `constant` (jedna wartosc), `none` (bez korekty, z `allow_uncorrected: true`) |
 | `processing.window_m` | 5 | polowka okna; dopuszczalnie 10 |
 | `processing.hampel` | wlaczony, 10 m, k = 3 | |
+| `processing.window_fill` | `enabled: false`, `min_rows_sparse: 1`, `wide_half_m: 10`, `min_rows_wide: 2` | wypelnianie okien (p. 4); wartosci to wybor projektu, nie norma |
 | `processing.aggregate_m` | `[50, 100]` | |
 | `processing.position_offset_m` | **0** | patrz p. 6 |
 | `xml_uc.scale` | `fwd` | wartosci DSN w skali FWD (decyzja Jacka); wymaga przelicznika (nizej). `tsd` = skala TSD (diagnostyka) |
@@ -77,7 +85,7 @@ dostarczeniu schematu** — do tego czasu plik trzeba traktowac jako zgodny z op
 
 ## 8. Flagi (kolumna `flags_text`)
 `T_MISSING`, `T_BELOW_5C`, `T_ABOVE_RANGE` (temperatura: brak / < 5 C / > 30 C), `D0_INVALID`, `D0_HAMPEL_REJECTED`, `SLOPE_MISSING`,
-`P0_UNCORRECTED` (stala adnotacja calek), `INTEGRAL_NONPOSITIVE`, `WINDOW_FEW_ROWS`, `LOW_GOF_SHARE` (udzial czasz GoF >= 0,5 w oknie < 50 %;
+`P0_UNCORRECTED` (stala adnotacja calek), `FILL_SPARSE` i `FILL_WIDE` (okno wypelnione, p. 4), `INTEGRAL_NONPOSITIVE`, `WINDOW_FEW_ROWS`, `LOW_GOF_SHARE` (udzial czasz GoF >= 0,5 w oknie < 50 %;
 GoF jest atrybutem, nie filtrem), `GPS_INVALID`, `FILE_NOT_RECALIBRATED` (pusty `Re-calibrationfile`: to nie jest eksport B_1510off),
 `FILE_MISSING_CHANNEL`, `FILE_SCALE_SUSPECT` (krok pikietazu odbiega od 1 m), `FILE_YEAR_OUT_OF_RANGE` (rok przed 2024), `GYRO_GPS_NOT_OK`,
 `SCALE_FWD_UNVERIFIED`.

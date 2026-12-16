@@ -20,7 +20,8 @@ from tsdfwd_tools.tsd.io import date_from_name, gps_time_to_seconds, read_b1510o
 from tsdfwd_tools.tsd.qc import gps_gyro_qc, gps_valid, omega_from_gps
 from tsdfwd_tools.tsd.tempcorr import RANGE_C, correct_d0, default_beta_pct, to_fwd_scale
 from tsdfwd_tools.tsd.uc_export import FIELDS_H42, format_value, validate_uc_structure, write_uc_xml
-from tsdfwd_tools.tsd.window import aggregate_bins, window_medians
+from tsdfwd_tools.common.config_n3 import N3WindowFill
+from tsdfwd_tools.tsd.window import aggregate_bins, select_window, window_medians
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -535,3 +536,63 @@ def test_fwd_factor_refuses_non_proportional_or_foreign_conversion_csv(tmp_path,
     pd.DataFrame({"a": [1]}).to_csv(other, index=False)
     assert main(["tsd_network", "--config", str(_cfg(tmp_path, tsd, xml_uc={"scale": "fwd"}, processing={"to_fwd_conversion_csv": str(other)}))]) == 1
     assert main(["tsd_network", "--config", str(_cfg(tmp_path, tsd, xml_uc={"scale": "fwd"}, processing={"to_fwd_conversion_csv": str(tmp_path / "brak.csv")}))]) == 1
+
+
+# --- wypelnianie okien (window_fill) ---
+def _gappy():
+    """1 m, pikietaz 0..79; wazne d0 tylko na: 0..9 (P), 20 i 25 (R: konce okna [20, 30]), 35 i 46 (szerokie okno wokol 45/55), 75 (za malo)."""
+    n = 80
+    d0 = np.full(n, np.nan)
+    d0[0:10] = 100.0 + np.arange(10)
+    d0[[20, 30]] = [200.0, 210.0]
+    d0[[50, 70]] = [300.0, 320.0]
+    return pd.DataFrame({"chainage_m": np.arange(n, dtype=float), "d0_20": d0, "gof": np.where(np.isfinite(d0), 0.9, 0.1),
+                         "a031": np.arange(n, dtype=float)})
+
+
+def test_window_fill_levels_and_closed_bounds():
+    d = _gappy()
+    fill = N3WindowFill(enabled=True)
+    w = window_medians(d, [5.0, 25.0, 60.0, 40.0, 76.0], 5.0, ["d0_20", "a031"], min_rows=3, fill=fill).set_index("center_m")
+    assert w.loc[5.0, "fill"] == "P" and w.loc[5.0, "d0_20"] == pytest.approx(104.5)
+    assert w.loc[25.0, "fill"] == "R" and w.loc[25.0, "n_used"] == 2 and w.loc[25.0, "d0_20"] == pytest.approx(205.0)   # [20, 30] domkniete
+    assert w.loc[25.0, "a031"] == pytest.approx(25.0) and w.loc[25.0, "gof_share_ge05"] == 1.0          # tylko wiersze z waznym d0
+    assert w.loc[25.0, "n_rows"] == 11 and w.loc[25.0, "n_valid_d0"] == 2 and w.loc[25.0, "window_ok"]
+    assert w.loc[60.0, "fill"] == "W" and w.loc[60.0, "d0_20"] == pytest.approx(310.0) and w.loc[60.0, "n_valid_d0"] == 0  # 50 i 70 = konce +-10 m
+    assert w.loc[40.0, "fill"] == "W" and w.loc[40.0, "d0_20"] == pytest.approx(255.0)                  # 30 i 50 = konce +-10 m
+    assert w.loc[76.0, "fill"] == "" and math.isnan(w.loc[76.0, "d0_20"]) and not w.loc[76.0, "window_ok"]  # tylko 70 w +-10 m
+    one = window_medians(d, [35.0], 5.0, ["d0_20"], min_rows=3, fill=fill)                              # [30, 40]: 1 wazny -> R
+    assert one.loc[0, "fill"] == "R" and one.loc[0, "d0_20"] == pytest.approx(210.0)
+
+
+def test_window_fill_half_open_window_for_xlsx():
+    pos = np.arange(40.0)
+    valid = np.zeros(40, bool)
+    valid[[10, 20, 25]] = True
+    fill = N3WindowFill(enabled=True)
+    idx, level = select_window(pos, valid, 15.0, 5.0, 3, fill, closed_right=False)     # [10, 20): tylko 10
+    assert level == "R" and idx.tolist() == [10]
+    valid[10] = False
+    idx, level = select_window(pos, valid, 15.0, 5.0, 3, fill, closed_right=False)     # szerokie [5, 25): tylko 20
+    assert level == ""
+    idx, level = select_window(pos, valid, 15.0, 5.0, 3, fill)                          # domkniete [10, 20]: 20
+    assert level == "R" and idx.tolist() == [20]
+
+
+def test_window_fill_disabled_changes_nothing():
+    d = _gappy()
+    centers = [5.0, 25.0, 60.0, 76.0]
+    base = window_medians(d, centers, 5.0, ["d0_20", "a031"], min_rows=3)
+    off = window_medians(d, centers, 5.0, ["d0_20", "a031"], min_rows=3, fill=N3WindowFill())
+    pd.testing.assert_frame_equal(base, off)
+    assert "fill" not in base and base["window_ok"].tolist() == [True, False, False, False]
+
+
+def test_uc_fill_comment_keeps_structure(tmp_path):
+    recs = _records(3)
+    recs["FILL_FLAG"] = [None, "FILL_WIDE", None]
+    p = tmp_path / "UC_fill.xml"
+    write_uc_xml(p, recs, "WA", 2026)
+    text = p.read_text(encoding="utf-8")
+    assert "<!-- FILL_WIDE DYSTANS=20 -->" in text and text.count("<!--") == 1 and "FILL_FLAG" not in text
+    assert validate_uc_structure(p) == []

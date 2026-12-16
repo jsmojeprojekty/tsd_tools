@@ -66,6 +66,8 @@ def write_uc_xml(path, records: pd.DataFrame, kod_oddz: str, rok, schema_locatio
              f'    ROK="{escape(str(rok), {chr(34): "&quot;"})}"',
              f'    xsi:noNamespaceSchemaLocation="{escape(schema_location, {chr(34): "&quot;"})}">']
     for row in records.to_dict("records"):
+        if isinstance(row.get("FILL_FLAG"), str):                 # rekord z okna wypelnionego: komentarz, pola bez zmian
+            lines.append(f"    <!-- {row['FILL_FLAG']} DYSTANS={format_value('DYSTANS', row.get('DYSTANS'))} -->")
         lines.append("    <DANE>")
         for tag in fields:
             lines.append(f"        <{tag}>{escape(format_value(tag, row.get(tag)))}</{tag}>")

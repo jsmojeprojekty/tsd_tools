@@ -4,10 +4,10 @@ Dokument jest **generowany** (`docs/odtwarzalnosc/zbuduj_odtwarzalnosc.py`) z ko
 
 ## 1. Wersja i srodowisko
 
-- pakiet `tsdfwd_tools` 0.1.0; commit kodu (HEAD w chwili generowania): `9288a863e0ae` (drzewo robocze czyste)
+- pakiet `tsdfwd_tools` 0.1.0; commit kodu (HEAD w chwili generowania): `777ff8ca6ee9` (drzewo robocze zawiera niezatwierdzone zmiany w kodzie)
 - data wygenerowania: 2026-12-16; Python 3.11.18 (Windows); numpy 2.4.6, scipy 1.17.1, pandas 3.1.1, pyyaml 6.0.3, openpyxl 3.1.5
 - testy z danymi referencyjnymi poza repozytorium (@reference): wykonane (dostepne dane zrodlowe, tylko odczyt)
-- wynik calego przebiegu: 318 testow: 316 zaliczonych, 0 niezaliczonych, 2 oczekiwanych niepowodzen (znana rozbieznosc), 0 pominietych
+- wynik calego przebiegu: 322 testow: 320 zaliczonych, 0 niezaliczonych, 2 oczekiwanych niepowodzen (znana rozbieznosc), 0 pominietych
 
 ## 2. Narzedzia i punkty raportu
 
@@ -68,6 +68,7 @@ Kolumny: numer testu | co sprawdza | wartosc referencyjna (z raportu lub bazy zr
 | T-N3-08 | Eksport XML: golden-structure test (struktura z `UC_50_1_M_1.2026.xml`: root, 43 pola, kolejnosc, regexy formatow, puste tylko PROFIL_1/OBC_KPA/blok D-SCI-U_STD, DYSTANS krok 10, `\|dKM\|`=0,010, UTF-8 bez BOM, LF) + regresja 29 pol typu K na 3 odcinkach | wg [F] 8.2 | dokladnie | @unit/@reference | 5 / 0 / 0 / 0 | **zgodny** |
 | T-N3-09 | Agregacja 50/100 m: bin = floor(s/step), mediana, prog n; flagi | syntetyczne | dokladnie | @unit | 1 / 0 / 0 / 0 | **zgodny** |
 | T-N3-10 | Przeliczenie D0_FWD,20 = m*d0_20 (m 1,62; wartosc odniesienia 1,61584 [1,5382; 1,68335]) | analitycznie | 1e-9 | @unit | 1 / 0 / 0 / 0 | **zgodny** |
+| T-N3-11 | Wypelnianie okien (`window_fill`): poziomy P/R/W/puste, granice okna domkniete i [X, X+10); `enabled: false` = wynik bez zmian; komentarz XML nie zmienia struktury | syntetyczne; na A2 identycznosc z przebiegiem bez opcji | dokladnie | @unit | 4 / 0 / 0 / 0 | **zgodny** |
 
 ### 3.4 N4 - tsd_fwd_compare
 

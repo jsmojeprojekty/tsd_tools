@@ -42,6 +42,7 @@ testy:
   T-N3-08: [test_n3_units::test_uc_writer_format_and_validator, test_n3_units::test_uc_validator_detects_problems, test_n3_units::test_cli_n3_analytic_values_and_xml, test_n3_units::test_n3_position_offset_follows_lag_convention, test_n3_reference::test_real_file_pipeline_and_xml]
   T-N3-09: [test_n3_units::test_aggregate_bins_floor_and_counts]
   T-N3-10: [test_n3_units::test_n3_dry_run_and_overwrite_and_fwd_scale]
+  T-N3-11: ["test_n3_units::test_window_fill_*", test_n3_units::test_uc_fill_comment_keeps_structure]
 
   T-N4-01: [test_n4_reference::test_main_rows_match_source, test_n4_reference::test_prompt_reference_values, test_n4_reference::test_pairs_have_flagged_t12]
   T-N4-02: [test_n4_reference::test_main_rows_match_source, test_n4_reference::test_prompt_reference_values]

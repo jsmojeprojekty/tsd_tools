@@ -42,6 +42,15 @@ class N3Correction:
 
 
 @dataclass
+class N3WindowFill:
+    """Wypelnianie okien z mala liczba waznych d0 (domyslnie wylaczone). Wartosci domyslne to wybor projektu (zlecenie N03), nie norma."""
+    enabled: bool = False
+    min_rows_sparse: int = 1                             # poziom R: od tylu waznych d0 w oknie standardowym
+    wide_half_m: float = 10.0                            # poziom W: polowka okna rozszerzonego (od srodka okna)
+    min_rows_wide: int = 2                               # poziom W: min. waznych d0 w oknie rozszerzonym
+
+
+@dataclass
 class N3Processing:
     integral_step_m: float = 0.001
     window_m: float = 5.0                                # +-5 m (dopuszczalnie 10)
@@ -49,6 +58,7 @@ class N3Processing:
     gof_threshold: float = 0.5                           # atrybut okna (udzial czasz GoF >= 0,5)
     aggregate_m: list = field(default_factory=lambda: [50, 100])
     position_offset_m: float = 0.0                       # lag polozenia ugiec (konwencja projektu: -4,8 => pos = pikietaz + 4,8 m); domyslnie 0 (decyzja Jacka)
+    window_fill: N3WindowFill = field(default_factory=N3WindowFill)
     hampel: N3Hampel = field(default_factory=N3Hampel)
     correction: N3Correction = field(default_factory=N3Correction)
     to_fwd_scale_enabled: bool = False                   # dodatkowe kolumny d0_fwd20 w CSV (wymaga przelicznika)
@@ -126,6 +136,9 @@ def build_n3_config(data: dict, base_dir=".") -> N3Config:
         raise ConfigError("processing: szerokosci okien i krok calkowania musza byc dodatnie")
     if p.min_rows_in_window < 1:
         raise ConfigError("processing.min_rows_in_window >= 1")
+    f = p.window_fill
+    if f.enabled and not (1 <= f.min_rows_sparse <= p.min_rows_in_window and f.min_rows_wide >= 1 and f.wide_half_m >= p.window_m):
+        raise ConfigError("processing.window_fill: 1 <= min_rows_sparse <= min_rows_in_window, min_rows_wide >= 1, wide_half_m >= window_m")
     if len(p.correction.range_c) != 2 or not p.correction.range_c[0] < p.correction.range_c[1]:
         raise ConfigError("processing.correction.range_c: oczekiwano [dolna, gorna]")
     for a in p.aggregate_m:
