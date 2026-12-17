@@ -537,3 +537,11 @@ Test T-N2-01 to powtarzalnosc na zbiorze eksploracyjnym H, nie deklaracja doklad
 - Do decyzji: pojedynczy d0 = 20000 um przechodzi przez Hampla w oknie R (1 okno wynikowe 14602 um). Plik odniesienia lezy teraz jako `cal_T4202405210001.raw.pg2` (MD5 bez zmian).
 - Poprawka w `INSTRUKCJA_N3.md`: beta d0 1,41542 %/C (byla stara wartosc 1,60415 sprzed N01).
 - Skrypty: `analizy\A2_N03\`; raport i wyniki poza repozytorium: `dane_siec\A2_korekta\RAPORT_A2_P2026b_fill.md`.
+
+## 2026-12-17 — N04 (zlecenie z DOKTORAT): audyt narzedzi wobec rejestru, projekt aktualnosci metody, plan dzialan
+
+- Odebrano N04 (`docs\zlecenia\N04_2026-12-17_audyt_narzedzi_i_plan_dzialan.md`). Zlecenie bez zmian kodu, konfiguracji, pakietow i danych; powstaly wylacznie dokumenty. Zrodla w `sql_tsd_fwd`, wyniki A2 i `docs\z_DOKTORAT\` tylko do odczytu.
+- Dokumenty: `docs\AUDYT_2026-12-17.md` (A0 kontrola plikow zrodlowych, A1 zgodnosc z R-001...R-028, A2 inwentarz stalych, A3 logika poza pakietem, A4 dokumentacja, A5 testy, A6 ryzyka), `docs\PROJEKT_aktualnosc_metody.md` (B1 pakiet ze zrodlami, B2 potwierdzenia rejestru, B3 bramka wydania, B4 cykl sezonu), `docs\PLAN_dzialan_2026-12.md` (P0/P1/P2, pytania do Jacka).
+- Wpisy rejestru (28): ZGODNE 9 (R-001, 002, 003, 008, 010, 011, 012, 019, 021); NIEZGODNE 1 (R-017); CZESCIOWO 8 (R-005, 006, 007, 013, 014, 018, 023, 026); OTWARTE 5 (R-004, 009, 015, 020, 025; nic nie rozstrzygniete); NIE DOTYCZY 3 (R-016, 024, 027); BRAK W NARZEDZIACH 2 (R-022, 028). Do dzialania: 11 wpisow.
+- Pliki zrodlowe z rejestru w `sql_tsd_fwd` zgodne (MD5 i wartosci: beta 1,41542, mnoznik 1,5895 [1,5101; 1,6571], iloraz wiosenny 1,53458, plik odniesienia 3365ef55...). Ostrzezenie: w SQL lezy stary plik `e2a3_final_k_profile.csv` (beta 1,60415) pod nazwa taka jak nasza kopia `_ptA`. R-004: kod stosuje korekte wykladnicza 5-30 C, rejestr opisuje stan jako liniowy (do wyjasnienia).
+- Nie wykonano zadnych przeliczen; liczby skutkow pochodza z rejestru i z istniejacych wynikow A2.
